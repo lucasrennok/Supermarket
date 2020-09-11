@@ -4,6 +4,7 @@
 npm install react-phone-number-input --save
 yarn add react-router-dom @types/react-router-dom
 yarn add axios @types/axios
+yarn add react-country-region-selector
 
 **Server**
 yarn add typescript ts-node-dev express @types/express axios @types/axios cors @types/cors knex sqlite3
