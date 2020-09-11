@@ -26,3 +26,16 @@
 input, button, label{
     margin: 0.3rem;
 }
+
+#countryState{
+    display: flex;
+    flex-direction: row;
+}
+
+.placeBox{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 0.3rem;
+}
