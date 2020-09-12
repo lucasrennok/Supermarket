@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { FormEvent, useState } from 'react';
 import 'react-phone-number-input/style.css'
 import PhoneInput from 'react-phone-number-input'
 import { CountryDropdown, RegionDropdown } from 'react-country-region-selector';
@@ -12,13 +12,15 @@ function Register(){
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('')
     const [repeatPassword, setRepeatPassword] = useState('')
-    const [country, setCountry] = useState('Brazil');
-    const [state, setState] = useState('');
-    const [city, setCity] = useState('');
+    // const [country, setCountry] = useState('Brazil');
+    // const [state, setState] = useState('');
+    // const [city, setCity] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('+55 ');
 
-    function handleRegister(){
-       
+    function handleRegister(e: FormEvent){
+        e.preventDefault();
+
+        console.log(CountryDropdown)
     }
 
     return (
@@ -35,9 +37,10 @@ function Register(){
                 
                     <TextField required size="medium" type="password" className="inputOutline" label="Repeat Password" variant="standard" onChange={(e)=>setRepeatPassword(e.target.value)}/>
                     
-                    <div id="countryState">
+                    {/* <div id="countryState">
                         <div className="placeBox">
                             <label>Country</label>
+                            
                             <CountryDropdown
                                 value={country}
                                 onChange={(val) => {setCountry(val); console.log(repeatPassword)}} 
@@ -54,7 +57,7 @@ function Register(){
                         </div>
                     </div>
                         
-                    <TextField required size="medium" className="inputOutline" label="City" variant="standard" onChange={(e)=>setCity(e.target.value)}/>
+                    <TextField required size="medium" className="inputOutline" label="City" variant="standard" onChange={(e)=>setCity(e.target.value)}/> */}
 
 
                     <label>Phone Number</label>
