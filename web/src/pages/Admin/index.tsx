@@ -1,4 +1,6 @@
+import { TextField } from '@material-ui/core';
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 //import {Link} from 'react-router-dom';
 
 import './styles.css';
@@ -7,19 +9,31 @@ function Admin(){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
+    function handleDontHaveAccount(){
+        alert('Redirecting you to the login page...');
+    }
+
     return (
         <div id="admin-page">
-            <fieldset id="loginForm">
-                <legend>Login</legend>
+            <fieldset className="loginForm">
+                <legend>Admin</legend>
 
-                <label>Username</label>
-                <input type="text" onChange={(e) => setUsername(e.target.value)}></input>
+                <div className="inputBox">
+                    <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
+                </div>
 
-                <label>Password</label>
-                <input type="password" onChange={(e) => setPassword(e.target.value)}></input>
+                <div className="inputBox">
+                    <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
+                </div>
 
-                <button type="submit">Enter</button>
-                <p>Don't have an account?</p>
+                <div className="buttonsBox">
+                    <button type="submit">Enter</button>
+                    
+                    <Link to="/">
+                        <p id="notTheAdmin" onClick={handleDontHaveAccount}>Are you lost?</p>
+                    </Link>
+                </div>
+                
             </fieldset>
         </div>
     )

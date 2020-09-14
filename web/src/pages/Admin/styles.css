@@ -1,0 +1,75 @@
+#admin-page{
+    width: 100vw;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    color: var(--color-text-in-primary);
+    background: var(--color-primary);
+}
+
+.loginForm{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+input, button{
+    margin: 0.3rem;
+}
+
+.inputOutline{
+    border-radius: 1.3rem;
+    background-color: var(--color-input-background);
+    overflow: hidden;
+    width: 100%;
+}
+
+.inputBox{
+    margin: 1rem 0rem;
+}
+
+.buttonsBox{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.buttonsBox button{
+    background: var(--color-secondary);
+    color: var(--color-button-text);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    border-style: none;
+    outline: 0;
+    transition-duration: 0.5s;
+}
+
+.buttonsBox button:hover:not(:active){
+    transition-duration: 0.5s;
+    opacity: 80%;
+    background: var(--color-secondary-darker);
+}
+
+.buttonsBox button:active{
+    opacity: 50%;
+}
+
+a{
+    text-decoration: none;
+    color: var(--color-text-in-primary);
+}
+
+#notTheAdmin{
+    transition-duration: 0.5s;
+}
+
+#notTheAdmin:hover{
+    transition-duration: 0.5s;
+    color: black;
+}
