@@ -8,7 +8,7 @@ function Admin(){
     const [password, setPassword] = useState('');
 
     return (
-        <div id="page-landing">
+        <div id="admin-page">
             <fieldset id="loginForm">
                 <legend>Login</legend>
 

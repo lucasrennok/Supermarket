@@ -23,7 +23,7 @@ function Login(){
     }
 
     return (
-        <div id="page-login">
+        <div id="login-page">
             <fieldset id="loginForm">
                 <legend>Login</legend>
 
