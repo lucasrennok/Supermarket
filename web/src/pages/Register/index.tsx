@@ -1,6 +1,6 @@
 import React, { FormEvent, useState } from 'react';
-import 'react-phone-number-input/style.css'
-import PhoneInput from 'react-phone-number-input'
+import 'react-phone-number-input/style.css';
+import PhoneInput from 'react-phone-number-input';
 // import { CountryDropdown, RegionDropdown } from 'react-country-region-selector';
 // import Autocomplete from '@material-ui/lab/Autocomplete';
 
@@ -29,13 +29,13 @@ function Register(){
                 <fieldset id="registerForm">
                     <legend>Register</legend>
 
-                    <TextField required size="medium" className="inputOutline" label="Name" variant="standard" onChange={(e)=>setName(e.target.value)}/>
+                    <TextField required className="inputOutline" label="Name" variant="filled" onChange={(e)=>setName(e.target.value)} />
 
-                    <TextField required size="medium" className="inputOutline" label="E-mail" variant="standard" onChange={(e)=>setEmail(e.target.value)}/>
+                    <TextField required className="inputOutline" label="E-mail" variant="standard" onChange={(e)=>setEmail(e.target.value)}/>
 
-                    <TextField required size="medium" type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
+                    <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
                 
-                    <TextField required size="medium" type="password" className="inputOutline" label="Repeat Password" variant="standard" onChange={(e)=>setRepeatPassword(e.target.value)}/>
+                    <TextField required type="password" className="inputOutline" label="Repeat Password" variant="standard" onChange={(e)=>setRepeatPassword(e.target.value)}/>
                     
                     {/* <div id="countryState">
                         <div className="placeBox">
