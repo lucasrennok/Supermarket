@@ -1,8 +1,8 @@
 import React, { FormEvent, useState } from 'react';
 import 'react-phone-number-input/style.css'
 import PhoneInput from 'react-phone-number-input'
-import { CountryDropdown, RegionDropdown } from 'react-country-region-selector';
-import Autocomplete from '@material-ui/lab/Autocomplete';
+// import { CountryDropdown, RegionDropdown } from 'react-country-region-selector';
+// import Autocomplete from '@material-ui/lab/Autocomplete';
 
 import './styles.css';
 import { TextField } from '@material-ui/core';
@@ -20,7 +20,7 @@ function Register(){
     function handleRegister(e: FormEvent){
         e.preventDefault();
 
-        console.log(CountryDropdown)
+        console.log('')
     }
 
     return (
