@@ -1,9 +1,35 @@
 .header{
     width: 100vw;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     padding: 1rem;
     background: var(--color-primary-light);
+}
+
+.buttonsBox{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.buttonsBox button{
+    background: var(--color-secondary);
+    color: var(--color-button-text);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    border-style: none;
+    outline: 0;
+    transition-duration: 0.5s;
+}
+
+.buttonsBox button:hover:not(:active){
+    transition-duration: 0.5s;
+    opacity: 80%;
+    background: var(--color-secondary-darker);
+}
+
+.buttonsBox button:active{
+    opacity: 50%;
 }
