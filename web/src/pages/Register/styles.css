@@ -78,3 +78,11 @@ button, label{
 .buttonsBox button:active{
     opacity: 50%;
 }
+
+.errorHelper{
+    padding: 0rem;
+    margin: 0rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
