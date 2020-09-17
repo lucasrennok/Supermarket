@@ -6,11 +6,15 @@ export default class UserController{
     async login(request: Request, response: Response){
         const {user, password} = request.query;
 
+        //If something is wrong with the data
+        if(user===undefined || password===undefined){
+            return response.status(400).json({"error": 2});
+        }
+
         const selectedUsers = await db('user')
             .where('username', '=', user as string)
             .where('password', '=', password as string);
 
-        console.log(selectedUsers)
         if(selectedUsers.length===0){
             return response.status(400).json({"error": 1});
         }
@@ -25,6 +29,11 @@ export default class UserController{
             password,
             phone
         } = request.body;
+
+        //If something is wrong with the data
+        if(username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
+            return response.status(201).json({"error": 2});
+        }
 
         let trx = await db.transaction();
         
