@@ -5,19 +5,27 @@ import db from "../database/connections";
 export default class UserController{
 
     //Get all the files with the respective ID 
-    async index(request: Request, response: Response){
-        const {user} = request.query;
+    async login(request: Request, response: Response){
+        const {user, password} = request.query;
 
-        // const selectedUsers = await db('user')
+        const selectedUsers = await db('user')
+            .where('user', '=', user as string)
+            .where('password', '=', password as string);
 
-        return response.status(201).json({"hello": "world"});
+        if(selectedUsers.length===0){
+            return response.status(201).json({"error": 1});
+        }
+        return response.status(201).json(selectedUsers[0]);
     }
 
     //Create user
-    async create(request: Request, response: Response){
+    async register(request: Request, response: Response){
         const {
-            user,
-            password
+            name,
+            email,
+            username,
+            password,
+            phone
         } = request.body;
 
         let trx = await db.transaction();
@@ -25,8 +33,11 @@ export default class UserController{
         try{
             //Insert into 'files' table
             await trx('files').insert({
-                user,
-                password
+                name,
+                email,
+                username,
+                password,
+                phone
             });
 
             await trx.commit();

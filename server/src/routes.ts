@@ -5,7 +5,7 @@ const routes = express.Router();
 const userController = new UserController();
 
 //Here are the routes that can be accessed
-routes.post('/', userController.create);
-routes.get('/', userController.index);
+routes.post('/register', userController.register);
+routes.get('/login', userController.login);
 
 export default routes;
