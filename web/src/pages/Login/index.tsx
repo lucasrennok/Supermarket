@@ -1,6 +1,6 @@
 import { TextField } from '@material-ui/core';
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Redirect } from 'react-router-dom';
 import api from '../../services/api';
 
 import './styles.css';
@@ -50,8 +50,13 @@ function Login(){
             {loginError===undefined? 
                 <div></div> : 
                 loginError===1? 
-                    <div>Username or password incorrect.</div> :
-                    <div>Logged!</div>}
+                    <div>Username or password incorrect.</div> 
+                    :
+                    <div>
+                        Logged!
+                        <Redirect to={{pathname: "/home", state:{"username": username, "password": password}}} />
+                    </div>
+            }
         </div>
     )
 }

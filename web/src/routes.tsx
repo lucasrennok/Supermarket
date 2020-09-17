@@ -11,7 +11,7 @@ function Routes(){
             <Route path="/" exact component={Login} />
             <Route path="/admin" component={Admin} />
             <Route path="/register" component={Register} />
-            <Route path="/home" component={Home} />
+            <Route path="/home" component={(e: Object) => Home(e)} />
         </BrowserRouter>
     )
 }
