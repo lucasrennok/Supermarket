@@ -13,9 +13,9 @@ export default class UserController{
             .where('password', '=', password as string);
 
         if(selectedUsers.length===0){
-            return response.status(201).json({"error": 1});
+            return response.status(400).json({"error": 1});
         }
-        return response.status(201).json(selectedUsers[0]);
+        return response.status(201).json({"error": 0, "user": selectedUsers[0]});
     }
 
     //Create user
@@ -42,12 +42,27 @@ export default class UserController{
 
             await trx.commit();
 
-            return response.status(201).send();
+            return response.status(201).json({"error": 0});
         }catch(err){
             await trx.rollback();
     
+            const selectedEmailNum = await trx('user')
+                .count('email as numEmail')
+                .where('email', '=', email as string)
+
+            const selectedPhoneNum = await trx('user')
+                .count('phone as numPhone')
+                .where('phone', '=', phone as string)
+
+            const selectedUsernameNum = await trx('user')
+                .count('username as numUsername')
+                .where('username', '=', username as string)
+
             return response.status(400).json({
-                error: "Unexpected error while creating the id url."
+                "error": 1,
+                "email": selectedEmailNum,
+                "phone": selectedPhoneNum,
+                "username": selectedUsernameNum
             })
         }
     }
