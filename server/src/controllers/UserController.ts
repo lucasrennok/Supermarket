@@ -8,7 +8,7 @@ export default class UserController{
 
         //If something is wrong with the data
         if(user===undefined || password===undefined){
-            return response.status(400).json({"error": 2});
+            return response.status(400).send();
         }
 
         const selectedUsers = await db('user')
@@ -16,7 +16,7 @@ export default class UserController{
             .where('password', '=', password as string);
 
         if(selectedUsers.length===0){
-            return response.status(400).json({"error": 1});
+            return response.status(201).json({"error": 1});
         }
         return response.status(201).json({"error": 0, "user": selectedUsers[0]});
     }
@@ -32,7 +32,7 @@ export default class UserController{
 
         //If something is wrong with the data
         if(username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
-            return response.status(201).json({"error": 2});
+            return response.status(400).send();
         }
 
         let trx = await db.transaction();
@@ -64,7 +64,7 @@ export default class UserController{
                 .count('username as username')
                 .where('username', '=', username as string)
 
-            return response.status(400).json({
+            return response.status(201).json({
                 "error": 1,
                 "email": selectedEmailNum[0].email,
                 "phone": selectedPhoneNum[0].phone,

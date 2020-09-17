@@ -8,7 +8,7 @@ import './styles.css';
 function Login(){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [loginCorrect, setLoginCorrect] = useState(undefined);
+    const [loginError, setLoginError] = useState(undefined);
 
     function handleLogin(){
         if(username===''){
@@ -16,9 +16,11 @@ function Login(){
         }else if(password===''){
             alert('Nothing at password area.');
         }else{
-            api.get('?username='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)).then(response => {
-                const {success} = response.data;
-                setLoginCorrect(success);
+            api.get('/login?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)).then(response => {
+                const dataUser = response.data;
+
+                console.log(response.data)
+                setLoginError(dataUser.error);
             })
         }
     }
@@ -45,9 +47,9 @@ function Login(){
 
             </fieldset>
 
-            {loginCorrect===undefined? 
+            {loginError===undefined? 
                 <div></div> : 
-                loginCorrect===false? 
+                loginError===1? 
                     <div>Username or password incorrect.</div> :
                     <div>Logged!</div>}
         </div>
