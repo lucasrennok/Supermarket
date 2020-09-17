@@ -12,11 +12,12 @@ export default class UserController{
         }
 
         const selectedUsers = await db('user')
+            .select('user.name', 'user.email', 'user.phone')
             .where('username', '=', user as string)
             .where('password', '=', password as string);
 
         if(selectedUsers.length===0){
-            return response.status(201).json({"error": 1});
+            return response.status(200).json({"error": 1});
         }
         return response.status(201).json({"error": 0, "user": selectedUsers[0]});
     }
@@ -31,7 +32,7 @@ export default class UserController{
         } = request.body;
 
         //If something is wrong with the data
-        if(username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
+        if(name===undefined || email===undefined || username===undefined || password===undefined || phone===undefined || username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
             return response.status(400).send();
         }
 
@@ -64,7 +65,7 @@ export default class UserController{
                 .count('username as username')
                 .where('username', '=', username as string)
 
-            return response.status(201).json({
+            return response.status(200).json({
                 "error": 1,
                 "email": selectedEmailNum[0].email,
                 "phone": selectedPhoneNum[0].phone,
