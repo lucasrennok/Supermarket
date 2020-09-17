@@ -1,4 +1,5 @@
-import { TextField } from '@material-ui/core';
+import { createMuiTheme, TextField, ThemeProvider } from '@material-ui/core';
+import { Alert, AlertTitle } from '@material-ui/lab';
 import React, { useState } from 'react';
 import { Link, Redirect } from 'react-router-dom';
 import api from '../../services/api';
@@ -9,6 +10,13 @@ function Login(){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loginError, setLoginError] = useState(undefined);
+
+    const themeFont = createMuiTheme({
+        typography: {
+            fontFamily: 'Poppins, Arial',
+            fontSize: 18,
+        },
+    });
 
     function handleLogin(){
         if(username===''){
@@ -27,36 +35,47 @@ function Login(){
 
     return (
         <div id="login-page">
-            <fieldset className="loginForm">
-                <legend>Login</legend>
+            <ThemeProvider theme={themeFont}>
+                <fieldset className="loginForm">
+                    <legend>Login</legend>
 
-                <div className="inputBox">
-                    <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
-                </div>
-
-                <div className="inputBox">
-                    <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
-                </div>
-
-                <div className="buttonsBox">
-                    <button type="submit" onClick={handleLogin}>Enter</button>
-                    <Link to="/register">
-                        <button type="button">Register</button>
-                    </Link>
-                </div>
-
-            </fieldset>
-
-            {loginError===undefined? 
-                <div></div> : 
-                loginError===1? 
-                    <div>Username or password incorrect.</div> 
-                    :
-                    <div>
-                        Logged!
-                        <Redirect to={{pathname: "/home", state:{"username": username, "password": password}}} />
+                    <div className="inputBox">
+                        <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
                     </div>
-            }
+
+                    <div className="inputBox">
+                        <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
+                    </div>
+
+                    <div className="buttonsBox">
+                        <button type="submit" onClick={handleLogin}>Enter</button>
+                        <Link to="/register">
+                            <button type="button">Register</button>
+                        </Link>
+                    </div>
+
+                </fieldset>
+
+                {loginError===undefined? 
+                    <div>
+                    </div> : 
+                    loginError===1? 
+                        <div>
+                            <Alert className="alertBox" variant="outlined" severity="error" color="info">
+                                <AlertTitle><strong>Error</strong></AlertTitle>
+                                Username or password incorrect!
+                            </Alert>
+                        </div> 
+                        :
+                        <div className="alertBox">
+                            <Alert className="alertBox" variant="outlined" severity="success" color="info">
+                                <AlertTitle><strong>Success</strong></AlertTitle>
+                                Logged!
+                            </Alert>
+                            <Redirect to={{pathname: "/home", state:{"username": username, "password": password}}} />
+                        </div>
+                }
+            </ThemeProvider>
         </div>
     )
 }
