@@ -3,8 +3,9 @@ import 'react-phone-number-input/style.css';
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 
 import './styles.css';
-import { createMuiTheme, FormControl, FormHelperText, Input, InputAdornment, TextareaAutosize, TextField, ThemeProvider } from '@material-ui/core';
+import { createMuiTheme, FormHelperText, TextField, ThemeProvider } from '@material-ui/core';
 import api from '../../services/api';
+import { isValidEmail } from '../../utils/isValidEmail';
 
 function Register(){
     const [name, setName] = useState('');
@@ -32,43 +33,51 @@ function Register(){
     function handleRegister(e: FormEvent){
         e.preventDefault();
 
-        if(name.length<6 || name===''){
-            setNameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Length smaller than 6</FormHelperText>);
+        let errorFound = false;
+
+        if(name.length<1 || name===''){
+            errorFound = true;
+            setNameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Length smaller than 1</FormHelperText>);
         }else{
             setNameError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
 
-        if(email===''){
+        if(!isValidEmail(email)){
+            errorFound = true;
             setEmailError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Not an acceptable e-email</FormHelperText>)
         }else{
             setEmailError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
 
-        if(username===''){
-            setUsernameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Username already used or length smaller than 6</FormHelperText>)
+        if(username==='' || username.length<6){
+            errorFound = true;
+            setUsernameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Length smaller than 6</FormHelperText>)
         }else{
             setUsernameError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
 
-        if(password===''){
+        if(password==='' || password.length<6){
+            errorFound = true;
             setPasswordError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Length smaller than 6</FormHelperText>)
         }else{
             setPasswordError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
 
-        if(repeatPassword===''){
+        if(repeatPassword!==password){
+            errorFound = true;
             setRepeatPasswordError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Not the same password</FormHelperText>)
         }else{
             setRepeatPasswordError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
         
         if(!isValidPhoneNumber(phoneNumber)){
+            errorFound = true;
             setPhoneNumberError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Not an acceptable phone number</FormHelperText>)
         }else{
             setPhoneNumberError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
 
-        if(username.length<6 || password.length<6 || phoneNumber.length<8 || email.length<5 || name.length===0){
+        if(errorFound){
             console.log('nothing')
         }else{
             api.post('register', {
@@ -76,12 +85,24 @@ function Register(){
                 email,
                 username,
                 password,
-                phoneNumber
+                phone: phoneNumber
+            }).then(response => {
+                const data = response.data;
+                if(data.error===1){
+                    if(data.email===1){
+                        setEmailError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ E-mail already used.</FormHelperText>)
+                    }
+                    if(data.username===1){
+                        setUsernameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Username already used.</FormHelperText>)
+                    }
+                    if(data.phone===1){
+                        setPhoneNumberError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Phone number already used.</FormHelperText>)
+                    }
+                }
             })
             alert('TEST')
         }
 
-        console.log('')
     }
 
     return (
