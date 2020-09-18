@@ -16,6 +16,7 @@ function AdminPage(props: any){
         <div id="home-page">
             {pageHeader}
             <h1>Admin Page</h1>
+            <h2>Data:</h2>
         </div>
     )
 }
