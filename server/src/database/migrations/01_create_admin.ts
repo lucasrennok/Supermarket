@@ -1,6 +1,6 @@
 import Knex from 'knex';
 
-//Create a 'user' table
+//Create a 'admin' table
 export async function up(knex: Knex){
     return knex.schema.createTable('admin', table => {
         table.string('username').primary();
