@@ -1,4 +1,4 @@
-import { createMuiTheme, TextField, ThemeProvider } from '@material-ui/core';
+import { createMuiTheme, FormHelperText, TextField, ThemeProvider } from '@material-ui/core';
 import { Alert, AlertTitle } from '@material-ui/lab';
 import React, { useState } from 'react';
 import { Link, Redirect } from 'react-router-dom';
@@ -10,6 +10,9 @@ function Login(){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loginError, setLoginError] = useState(undefined);
+    
+    const [usernameError, setUsernameError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
+    const [passwordError, setPasswordError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
 
     const themeFont = createMuiTheme({
         typography: {
@@ -19,15 +22,24 @@ function Login(){
     });
 
     function handleLogin(){
+        let errorFound = false;
         if(username===''){
-            alert('Nothing at username area.');
-        }else if(password===''){
-            alert('Nothing at password area.');
+            errorFound = true;
+            setUsernameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Username empty.</FormHelperText>)
         }else{
+            setUsernameError(<FormHelperText className="errorHelper" error></FormHelperText>)
+        }
+        if(password===''){
+            errorFound = true;
+            setPasswordError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Password empty.</FormHelperText>)
+        }else{
+            setPasswordError(<FormHelperText className="errorHelper" error></FormHelperText>)
+        }
+
+        if(!errorFound){
             api.get('/login?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)).then(response => {
                 const dataUser = response.data;
 
-                console.log(response.data)
                 setLoginError(dataUser.error);
             })
         }
@@ -41,10 +53,12 @@ function Login(){
 
                     <div className="inputBox">
                         <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
+                        {usernameError}
                     </div>
 
                     <div className="inputBox">
                         <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
+                        {passwordError}
                     </div>
 
                     <div className="buttonsBox">

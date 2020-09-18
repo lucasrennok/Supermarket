@@ -6,6 +6,7 @@ import './styles.css';
 import { createMuiTheme, FormHelperText, TextField, ThemeProvider } from '@material-ui/core';
 import api from '../../services/api';
 import { isValidEmail } from '../../utils/isValidEmail';
+import { Redirect } from 'react-router-dom';
 
 function Register(){
     const [name, setName] = useState('');
@@ -22,6 +23,7 @@ function Register(){
     const [repeatPasswordError, setRepeatPasswordError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
     const [phoneNumberError, setPhoneNumberError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
 
+    const [redirectToLoginAfterRegister, setRedirectToLoginAfterRegister] = useState(<div></div>);
 
     const themeFont = createMuiTheme({
         typography: {
@@ -77,9 +79,7 @@ function Register(){
             setPhoneNumberError(<FormHelperText className="errorHelper" error></FormHelperText>);
         }
 
-        if(errorFound){
-            console.log('nothing')
-        }else{
+        if(!errorFound){
             api.post('register', {
                 name,
                 email,
@@ -98,11 +98,11 @@ function Register(){
                     if(data.phone===1){
                         setPhoneNumberError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Phone number already used.</FormHelperText>)
                     }
+                }else if(data.error===0){
+                    setRedirectToLoginAfterRegister(<Redirect to="/" />);
                 }
             })
-            alert('TEST')
         }
-
     }
 
     return (
@@ -152,6 +152,7 @@ function Register(){
 
                     </fieldset>
                 </form>
+                {redirectToLoginAfterRegister}
             </ThemeProvider>
         </div>
     )
