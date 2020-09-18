@@ -1,13 +1,18 @@
-import { createMuiTheme, TextField, ThemeProvider } from '@material-ui/core';
+import { createMuiTheme, FormHelperText, TextField, ThemeProvider } from '@material-ui/core';
+import { Alert, AlertTitle } from '@material-ui/lab';
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-//import {Link} from 'react-router-dom';
+import { Link, Redirect } from 'react-router-dom';
+import api from '../../services/api';
 
 import './styles.css';
 
 function Admin(){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [loginError, setLoginError] = useState(undefined);
+    
+    const [usernameError, setUsernameError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
+    const [passwordError, setPasswordError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
 
     const themeFont = createMuiTheme({
         typography: {
@@ -16,33 +21,75 @@ function Admin(){
         },
     });
 
-    function handleDontHaveAccount(){
-        alert('Redirecting you to the login page...');
+    function handleLogin(){
+        let errorFound = false;
+        if(username===''){
+            errorFound = true;
+            setUsernameError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Username empty.</FormHelperText>)
+        }else{
+            setUsernameError(<FormHelperText className="errorHelper" error></FormHelperText>)
+        }
+        if(password===''){
+            errorFound = true;
+            setPasswordError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Password empty.</FormHelperText>)
+        }else{
+            setPasswordError(<FormHelperText className="errorHelper" error></FormHelperText>)
+        }
+
+        if(!errorFound){
+            //I will change login 
+            api.get('/loginadmin?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)).then(response => {
+                const dataUser = response.data;
+
+                setLoginError(dataUser.error);
+            })
+        }
     }
 
     return (
-        <div id="admin-page">
+        <div id="login-page">
             <ThemeProvider theme={themeFont}>
                 <fieldset className="loginForm">
                     <legend>Admin</legend>
 
                     <div className="inputBox">
                         <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
+                        {usernameError}
                     </div>
 
                     <div className="inputBox">
                         <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
+                        {passwordError}
                     </div>
 
                     <div className="buttonsBox">
-                        <button type="submit">Enter</button>
-                        
+                        <button type="submit" onClick={handleLogin}>Enter</button>
                         <Link to="/">
-                            <p id="notTheAdmin" onClick={handleDontHaveAccount}>Are you lost?</p>
+                            <p id="notTheAdmin" onClick={()=>{window.alert('Redirecting you to the login page...')}}>Are you lost?</p>
                         </Link>
                     </div>
-                    
+
                 </fieldset>
+
+                {loginError===undefined? 
+                    <div>
+                    </div> : 
+                    loginError===1? 
+                        <div>
+                            <Alert className="alertBox" variant="outlined" severity="error" color="info">
+                                <AlertTitle><strong>Error</strong></AlertTitle>
+                                Username or password incorrect!
+                            </Alert>
+                        </div> 
+                        :
+                        <div className="alertBox">
+                            <Alert className="alertBox" variant="outlined" severity="success" color="info">
+                                <AlertTitle><strong>Success</strong></AlertTitle>
+                                Logged!
+                            </Alert>
+                            <Redirect to={{pathname: "/adminpage", state:{"username": username, "password": password}}} />
+                        </div>
+                }
             </ThemeProvider>
         </div>
     )

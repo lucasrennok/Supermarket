@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Admin from './pages/Admin';
 import Register from './pages/Register';
 import Home from './pages/Home';
+import AdminPage from './pages/AdminPage';
 
 function Routes(){
     return (
@@ -12,6 +13,7 @@ function Routes(){
             <Route path="/admin" component={Admin} />
             <Route path="/register" component={Register} />
             <Route path="/home" component={(e: Object) => Home(e)} />
+            <Route path="/adminpage" component={(e: Object) => AdminPage(e)} />
         </BrowserRouter>
     )
 }
