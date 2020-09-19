@@ -1,5 +1,6 @@
 import {Request, Response} from 'express';
 import db from "../database/connections";
+import bcrypt from 'bcrypt';
 
 export default class UserController{
 
@@ -17,12 +18,13 @@ export default class UserController{
         }
 
         const selectedUsers = await db('user')
-            .select('user.name', 'user.email', 'user.phone', 'user.image_url')
-            .where('username', '=', user as string)
-            .where('password', '=', password as string);
+            .where('username', '=', user as string);
 
-        //Nothing returned
-        if(selectedUsers.length===0){
+        //Pick hash password
+        const db_password = selectedUsers[0].password
+
+        //Nothing returned or password is wrong
+        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
             return response.status(200).json({"error": 1});
         }
 
@@ -53,13 +55,16 @@ export default class UserController{
         }
 
         let trx = await db.transaction();
-        
+
+        const salt = bcrypt.genSaltSync(10);
+        const hash = bcrypt.hashSync(password, salt);
+
         try{
             await trx('user').insert({
                 username,
                 name,
                 email,
-                password,
+                password: hash,
                 phone,
                 type,
                 image_url
