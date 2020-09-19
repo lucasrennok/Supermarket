@@ -6,7 +6,7 @@ import api from '../../services/api';
 
 import './styles.css';
 
-function Login(){
+function Login(type: string){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loginError, setLoginError] = useState(undefined);
@@ -37,7 +37,7 @@ function Login(){
         }
 
         if(!errorFound){
-            api.get('/login?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)).then(response => {
+            api.get('/login?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)+'&type='+type).then(response => {
                 const dataUser = response.data;
 
                 setLoginError(dataUser.error);
@@ -49,7 +49,7 @@ function Login(){
         <div id="login-page">
             <ThemeProvider theme={themeFont}>
                 <fieldset className="loginForm">
-                    <legend>Login</legend>
+                    <legend>{type.toUpperCase()}</legend>
 
                     <div className="inputBox">
                         <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
@@ -63,9 +63,14 @@ function Login(){
 
                     <div className="buttonsBox">
                         <button type="submit" onClick={handleLogin}>Enter</button>
-                        <Link to="/register">
+                        {type==='user'?
+                        <Link to="/user/register">
                             <button type="button">Register</button>
                         </Link>
+                        :
+                        <Link to="/">
+                            <p id="notTheAdmin" onClick={()=>{window.alert('Redirecting you to the login page...')}}>Are you lost?</p>
+                        </Link>}
                     </div>
 
                 </fieldset>
@@ -86,7 +91,7 @@ function Login(){
                                 <AlertTitle><strong>Success</strong></AlertTitle>
                                 Logged!
                             </Alert>
-                            <Redirect to={{pathname: "/home", state:{"username": username, "password": password}}} />
+                            <Redirect to={{pathname: "/"+type+"page", state:{"username": username, "password": password}}} />
                         </div>
                 }
             </ThemeProvider>

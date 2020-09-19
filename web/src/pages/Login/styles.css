@@ -60,6 +60,20 @@ input, button{
     opacity: 50%;
 }
 
+a{
+    text-decoration: none;
+    color: var(--color-text-in-primary);
+}
+
+#notTheAdmin{
+    transition-duration: 0.5s;
+}
+
+#notTheAdmin:hover{
+    transition-duration: 0.5s;
+    color: black;
+}
+
 .alertBox{
     display: flex;
     align-items: center;

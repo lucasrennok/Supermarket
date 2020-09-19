@@ -25,12 +25,18 @@ export default class UserController{
         }
 
         //Connect with an admin account
-        const selectedUsers = await db('admin')
+        const selectedUsers = await db('user')
             .where('username', '=', username as string)
             .where('password', '=', password as string);
 
+        //Error
         if(selectedUsers.length===0){
             return response.status(200).json({"error": 1});
+        }
+
+        //Access denied
+        if(selectedUsers[0].type === 'user'){
+            return response.status(401).send();
         }
 
         let trx = await db.transaction();

@@ -80,12 +80,17 @@ function Register(){
         }
 
         if(!errorFound){
+            const type = 'user';
+            const image_url = '';
+
             api.post('register', {
                 name,
                 email,
                 username,
                 password,
-                phone: phoneNumber
+                phone: phoneNumber,
+                type,
+                image_url
             }).then(response => {
                 const data = response.data;
                 if(data.error===1){
@@ -99,7 +104,7 @@ function Register(){
                         setPhoneNumberError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Phone number already used.</FormHelperText>)
                     }
                 }else if(data.error===0){
-                    setRedirectToLoginAfterRegister(<Redirect to="/" />);
+                    setRedirectToLoginAfterRegister(<Redirect to="/user" />);
                 }
             })
         }
@@ -110,7 +115,7 @@ function Register(){
             <ThemeProvider theme={themeFont}>
                 <form noValidate autoComplete="off">
                     <fieldset id="registerForm">
-                        <legend>Register</legend>
+                        <legend>REGISTER</legend>
                         
                         <div className="inputBox">
                             <TextField required className="inputOutline" label="Name" variant="standard" onChange={(e)=>setName(e.target.value)}/>
