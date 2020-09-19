@@ -15,17 +15,18 @@ export default class UserController{
         const {
             name,
             description,
-            user,
+            username,
             password
         } = request.body;
 
         //If something is wrong with the data
-        if(name===undefined || description===undefined || user===undefined || password===undefined){
+        if(name===undefined || description===undefined || username===undefined || password===undefined){
             return response.status(400).send();
         }
 
+        //Connect with an admin account
         const selectedUsers = await db('admin')
-            .where('username', '=', user as string)
+            .where('username', '=', username as string)
             .where('password', '=', password as string);
 
         if(selectedUsers.length===0){

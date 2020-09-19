@@ -7,6 +7,8 @@ export async function up(knex: Knex){
         table.string('name').notNullable();
         table.string('description').notNullable();
 
+        table.string('image_url').notNullable();
+
         table.string('category')
             .notNullable()
             .references('name')

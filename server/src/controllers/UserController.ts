@@ -4,21 +4,35 @@ import db from "../database/connections";
 export default class UserController{
 
     async login(request: Request, response: Response){
-        const {user, password} = request.query;
+        const {user, password, type} = request.query;
 
         //If something is wrong with the data
-        if(user===undefined || password===undefined){
+        if(user===undefined || password===undefined || type===undefined){
             return response.status(400).send();
         }
 
+        //Diferent from the default types
+        if(type!=='admin' && type!=='user' && type!=='dev'){
+            return response.status(200).json({"error": 1});
+        }
+
         const selectedUsers = await db('user')
-            .select('user.name', 'user.email', 'user.phone')
+            .select('user.name', 'user.email', 'user.phone', 'user.image_url')
             .where('username', '=', user as string)
             .where('password', '=', password as string);
 
+        //Nothing returned
         if(selectedUsers.length===0){
             return response.status(200).json({"error": 1});
         }
+
+        //Access denied
+        if(selectedUsers[0].type === 'user' && type!=='user'){
+            return response.status(401).send();
+        }else if(selectedUsers[0].type === 'admin' && type==='dev'){
+            return response.status(401).send();
+        }
+
         return response.status(201).json({"error": 0, "user": selectedUsers[0]});
     }
 
@@ -28,11 +42,13 @@ export default class UserController{
             email,
             username,
             password,
-            phone
+            phone,
+            type,
+            image_url
         } = request.body;
 
         //If something is wrong with the data
-        if(name===undefined || email===undefined || username===undefined || password===undefined || phone===undefined || username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
+        if(image_url===undefined || type===undefined || name===undefined || email===undefined || username===undefined || password===undefined || phone===undefined || username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
             return response.status(400).send();
         }
 
@@ -44,7 +60,9 @@ export default class UserController{
                 name,
                 email,
                 password,
-                phone
+                phone,
+                type,
+                image_url
             });
 
             await trx.commit();

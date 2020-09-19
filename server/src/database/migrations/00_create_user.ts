@@ -8,6 +8,10 @@ export async function up(knex: Knex){
         table.string('email').notNullable().unique();
         table.string('password').notNullable();
         table.string('phone').notNullable().unique();
+
+        table.string('type').notNullable();
+
+        table.string('image_url').notNullable();
     });
 }
 
