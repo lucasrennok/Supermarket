@@ -13,7 +13,7 @@ function AdminPage(props: any){
     },[props.location.state])
 
     return (
-        <div id="home-page">
+        <div id="admin-page">
             {pageHeader}
             {pageHeader.props.logged?
                 <div>

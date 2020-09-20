@@ -1,0 +1,33 @@
+import React, { useEffect, useState } from 'react';
+import PageHeader from '../../components/PageHeader/PageHeader';
+
+import './styles.css';
+
+function DevPage(props: any){
+    const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
+
+    useEffect(()=>{
+        if(props.location.state!==undefined){
+            setPageHeader((<PageHeader logged={true} typeUser="dev" username={props.location.state.username} password={props.location.state.password}/>));
+        }
+    },[props.location.state])
+
+    return (
+        <div id="dev-page">
+            {pageHeader}
+            {pageHeader.props.logged?
+                <div>
+                    <h1>HELLO MY FRIEND</h1>
+                </div>
+                :
+                <div className="boxError">
+                    <h1>Dev Page</h1>
+                    <h2>ERROR 404</h2>
+                    <h3>Page not found.</h3>
+                </div>
+            }
+        </div>
+    )
+}
+
+export default DevPage;

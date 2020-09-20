@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Home from './pages/Home';
 import AdminPage from './pages/AdminPage';
+import DevPage from './pages/DevPage';
 
 function Routes(){
     return (
@@ -16,6 +17,7 @@ function Routes(){
 
             <Route path="/userpage" component={(e: Object) => Home(e)} />
             <Route path="/adminpage" component={(e: Object) => AdminPage(e)} />
+            <Route path="/devpage" component={(e: Object) => DevPage(e)} />
         </BrowserRouter>
     )
 }
