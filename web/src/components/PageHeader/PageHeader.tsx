@@ -4,12 +4,12 @@ import './styles.css'
 
 interface PageHeaderProps{
     logged: boolean;
+    typeUser: string;
     username?: string;
     password?: string;
 }
 
 const PageHeader: React.FC<PageHeaderProps> = (props) => {
-    console.log(props.logged);
     return(
         <header className="header">
             <h1>Organic Marketplace</h1>
@@ -18,7 +18,7 @@ const PageHeader: React.FC<PageHeaderProps> = (props) => {
             {props.logged?
                 <button type="button" id="loginButton">{props.username}</button>
                 :
-                <Link to="/">
+                <Link to={"/"+props.typeUser}>
                     <button type="button" id="loginButton">Login</button>
                 </Link>
             }
