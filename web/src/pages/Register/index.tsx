@@ -11,6 +11,7 @@ import { Redirect } from 'react-router-dom';
 function Register(){
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
+    const [imgURL, setImgURL] = useState('https://www.iconfinder.com/data/icons/small-n-flat/24/user-alt-512.png');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('')
     const [repeatPassword, setRepeatPassword] = useState('')
@@ -81,7 +82,6 @@ function Register(){
 
         if(!errorFound){
             const type = 'user';
-            const image_url = '';
 
             api.post('register', {
                 name,
@@ -90,7 +90,7 @@ function Register(){
                 password,
                 phone: phoneNumber,
                 type,
-                image_url
+                imgURL
             }).then(response => {
                 const data = response.data;
                 if(data.error===1){
@@ -125,6 +125,11 @@ function Register(){
                         <div className="inputBox">
                             <TextField required className="inputOutline" label="E-mail" variant="standard" onChange={(e)=>setEmail(e.target.value)}/>
                             {emailError}
+                        </div>
+                        
+                        <div className="inputBox" id="imageURL">
+                            <img src={imgURL} alt="userPhoto"/>
+                            <TextField className="inputOutline" label="Image URL" variant="standard" onChange={(e)=>setImgURL(e.target.value)}/>
                         </div>
 
                         <div className="inputBox">
