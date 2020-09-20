@@ -12,6 +12,44 @@ export default class UserController{
             return response.status(400).send();
         }
 
+        //Register first dev
+        if(type==='dev'){
+            const selectedAllUsersDev = await db('user')
+                .where('user.type','=', 'dev');
+            if(selectedAllUsersDev.length===0){
+                const objDev = {
+                    "name": "admin",
+                    "email": "",
+                    "username": "admin123",
+                    "password": "admin123",
+                    "phone": "",
+                    "type": "dev",
+                    "image_url": ""
+                };
+        
+                const salt = bcrypt.genSaltSync(10);
+                const hash = bcrypt.hashSync(objDev.password, salt);
+        
+                let trx = await db.transaction();
+        
+                try{
+                    await trx('user').insert({
+                        username: objDev.username,
+                        name: objDev.name,
+                        email: objDev.email,
+                        password: hash,
+                        phone: objDev.phone,
+                        type: objDev.type,
+                        image_url: objDev.image_url
+                    });
+        
+                    await trx.commit();
+                }catch(err){
+                    await trx.rollback();
+                }
+            }
+        }
+
         //Diferent from the default types
         if(type!=='admin' && type!=='user' && type!=='dev'){
             return response.status(200).json({"error": 1});
@@ -49,7 +87,9 @@ export default class UserController{
             password,
             phone,
             type,
-            image_url
+            image_url,
+            adminuser,
+            adminpass
         } = request.body;
 
         //If something is wrong with the data
@@ -57,10 +97,35 @@ export default class UserController{
             return response.status(400).send();
         }
 
-        let trx = await db.transaction();
-
         const salt = bcrypt.genSaltSync(10);
         const hash = bcrypt.hashSync(password, salt);
+        
+        //Verify if type of user is dev
+        if(type!=='admin' && type!=='user' && type!=='dev'){
+            return response.status(200).json({"error": 1});
+        }else if(type==='dev' || type==='admin'){
+
+            const selectedUsers = await db('user')
+                .where('username', '=', adminuser as string);
+
+            let db_password = ''
+            //Pick hash password
+            if(selectedUsers.length!==0){
+                db_password = selectedUsers[0].password
+            }
+
+            //Nothing returned or password is wrong
+            if(selectedUsers.length===0 || !bcrypt.compareSync(adminpass, db_password)){
+                return response.status(200).json({"error": 1});
+            }
+
+            //Access denied
+            if(selectedUsers[0].type !== 'dev'){
+                return response.status(200).json({"error": 2});
+            }
+        }
+
+        let trx = await db.transaction();
 
         try{
             await trx('user').insert({
@@ -99,4 +164,5 @@ export default class UserController{
             })
         }
     }
+
 }

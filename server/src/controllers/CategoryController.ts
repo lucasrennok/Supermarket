@@ -1,5 +1,6 @@
 import {Request, Response} from 'express';
 import db from "../database/connections";
+import bcrypt from 'bcrypt';
 
 export default class UserController{
 
@@ -24,13 +25,17 @@ export default class UserController{
             return response.status(400).send();
         }
 
-        //Connect with an admin account
         const selectedUsers = await db('user')
-            .where('username', '=', username as string)
-            .where('password', '=', password as string);
+            .where('username', '=', username as string);
 
-        //Error
-        if(selectedUsers.length===0){
+        let db_password = ''
+        //Pick hash password
+        if(selectedUsers.length!==0){
+            db_password = selectedUsers[0].password
+        }
+
+        //Nothing returned or password is wrong
+        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
             return response.status(200).json({"error": 1});
         }
 
