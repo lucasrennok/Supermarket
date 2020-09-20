@@ -20,8 +20,11 @@ export default class UserController{
         const selectedUsers = await db('user')
             .where('username', '=', user as string);
 
+        let db_password = ''
         //Pick hash password
-        const db_password = selectedUsers[0].password
+        if(selectedUsers.length!==0){
+            db_password = selectedUsers[0].password
+        }
 
         //Nothing returned or password is wrong
         if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
@@ -30,9 +33,9 @@ export default class UserController{
 
         //Access denied
         if(selectedUsers[0].type === 'user' && type!=='user'){
-            return response.status(401).send();
+            return response.status(200).json({"error": 2});
         }else if(selectedUsers[0].type === 'admin' && type==='dev'){
-            return response.status(401).send();
+            return response.status(200).json({"error": 2});
         }
 
         return response.status(201).json({"error": 0, "user": selectedUsers[0]});

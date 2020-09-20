@@ -39,7 +39,7 @@ function Login(type: string){
         if(!errorFound){
             api.get('/login?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)+'&type='+type).then(response => {
                 const dataUser = response.data;
-
+                
                 setLoginError(dataUser.error);
             })
         }
@@ -86,13 +86,21 @@ function Login(type: string){
                             </Alert>
                         </div> 
                         :
-                        <div className="alertBox">
-                            <Alert className="alertBox" variant="outlined" severity="success" color="info">
-                                <AlertTitle><strong>Success</strong></AlertTitle>
-                                Logged!
-                            </Alert>
-                            <Redirect to={{pathname: "/"+type+"page", state:{"username": username, "password": password}}} />
-                        </div>
+                        loginError===2?
+                            <div className="alertBox">
+                                <Alert className="alertBox" variant="outlined" severity="error" color="info">
+                                    <AlertTitle><strong>Error</strong></AlertTitle>
+                                    Unauthorized!
+                                </Alert>
+                            </div>
+                            :
+                            <div className="alertBox">
+                                <Alert className="alertBox" variant="outlined" severity="success" color="info">
+                                    <AlertTitle><strong>Success</strong></AlertTitle>
+                                    Logged!
+                                </Alert>
+                                <Redirect to={{pathname: "/"+type+"page", state:{"username": username, "password": password}}} />
+                            </div>
                 }
             </ThemeProvider>
         </div>
