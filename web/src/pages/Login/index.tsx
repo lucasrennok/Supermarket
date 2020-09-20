@@ -68,7 +68,7 @@ function Login(type: string){
                             <button type="button">Register</button>
                         </Link>
                         :
-                        <Link to="/">
+                        <Link to="/user">
                             <p id="notTheAdmin" onClick={()=>{window.alert('Redirecting you to the login page...')}}>Are you lost?</p>
                         </Link>}
                     </div>

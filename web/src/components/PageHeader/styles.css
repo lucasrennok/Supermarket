@@ -18,11 +18,14 @@
     background: var(--color-secondary);
     color: var(--color-button-text);
     padding: 0.4rem 1rem;
-    margin-left: 3rem;
     border-radius: 2rem;
     border-style: none;
     outline: 0;
     transition-duration: 0.5s;
+}
+
+#loginButton{
+    margin-left: 3rem;
 }
 
 .buttonsBox button:hover:not(:active){
