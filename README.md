@@ -7,7 +7,7 @@ yarn add axios @types/axios
 yarn add react-country-region-selector
 
 **Server**
-yarn add typescript ts-node-dev express @types/express axios @types/axios cors @types/cors knex sqlite3
+yarn add typescript ts-node-dev express @types/express axios @types/axios cors @types/cors knex sqlite3 bcrypt @types/bcrypt
 
 ## What to do:
 - Login / Sign up page

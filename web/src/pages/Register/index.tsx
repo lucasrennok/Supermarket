@@ -90,7 +90,7 @@ function Register(){
                 password,
                 phone: phoneNumber,
                 type,
-                imgURL
+                image_url: imgURL
             }).then(response => {
                 const data = response.data;
                 if(data.error===1){
