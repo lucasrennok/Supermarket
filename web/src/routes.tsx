@@ -11,9 +11,9 @@ function Routes(){
         <BrowserRouter>
             <Route path="/" exact component={() => Login('user')} />
             <Route path="/user" exact component={() => Login('user')} />
-            <Route path="/dev" component={() => Login('dev')} />
+            <Route path="/user/register" component={() => Register('user')} />
             <Route path="/admin" component={() => Login('admin')} />
-            <Route path="/user/register" component={Register} />
+            <Route path="/dev" component={() => Login('dev')} />
 
             <Route path="/userpage" component={(e: Object) => Home(e)} />
             <Route path="/adminpage" component={(e: Object) => AdminPage(e)} />

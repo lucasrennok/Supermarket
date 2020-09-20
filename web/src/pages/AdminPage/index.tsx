@@ -8,7 +8,9 @@ function AdminPage(props: any){
 
     useEffect(()=>{
         if(props.location.state!==undefined){
-            setPageHeader((<PageHeader logged={true} typeUser="admin" username={props.location.state.username} password={props.location.state.password}/>));
+            if(props.location.state.username!==undefined && props.location.state.password!==undefined){
+                setPageHeader((<PageHeader logged={true} typeUser="admin" username={props.location.state.username} password={props.location.state.password}/>));
+            }
         }
     },[props.location.state])
 
