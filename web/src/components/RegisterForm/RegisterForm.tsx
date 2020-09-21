@@ -1,4 +1,4 @@
-import React, { FormEvent, useState } from 'react';
+import React, { FormEvent, useEffect, useState } from 'react';
 import 'react-phone-number-input/style.css';
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 
@@ -40,6 +40,10 @@ const RegisterForm: React.FC<RegisterProps> = (props) => {
             fontSize: 18,
         },
     });
+
+    useEffect(()=>{
+        setOutputAfterRegister(<div></div>);
+    },[props.typeUser])
 
     function handleRegister(e: FormEvent){
         e.preventDefault();
