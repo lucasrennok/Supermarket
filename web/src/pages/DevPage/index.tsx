@@ -99,7 +99,7 @@ function DevPage(props: any){
                                             <FormControlLabel value="dev" control={<Radio color="primary"/>} label="Dev" />
                                         </RadioGroup>
                                     </FormControl>
-                                    <RegisterForm redirect={false} typeUser={registerUser.typeUser}/>
+                                    <RegisterForm redirect={false} typeUser={registerUser.typeUser} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 </div>
                                 :
                                 <table>

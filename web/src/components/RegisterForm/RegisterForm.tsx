@@ -11,7 +11,9 @@ import { Alert, AlertTitle } from '@material-ui/lab';
 
 interface RegisterProps{
     typeUser: string,
-    redirect: boolean
+    redirect: boolean,
+    adminuser?: string,
+    adminpass?: string
 }
 
 const RegisterForm: React.FC<RegisterProps> = (props) => {
@@ -94,7 +96,9 @@ const RegisterForm: React.FC<RegisterProps> = (props) => {
                 password,
                 phone: phoneNumber,
                 type: props.typeUser,
-                image_url: imgURL
+                image_url: imgURL,
+                adminuser: props.adminuser,
+                adminpass: props.adminpass
             }).then(response => {
                 const data = response.data;
                 if(data.error===1){
