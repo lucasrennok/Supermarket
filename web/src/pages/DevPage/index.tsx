@@ -1,4 +1,4 @@
-import { AppBar, createMuiTheme, Tab, Tabs, ThemeProvider } from '@material-ui/core';
+import { AppBar, createMuiTheme, Tab, Tabs, TextField, ThemeProvider } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import TabPanel from '../../components/TabPanel/TabPanel';
@@ -9,6 +9,7 @@ import './styles.css';
 function DevPage(props: any){
     const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
     const [indexMenu, setIndexMenu] = useState(0);
+    const [searchText, setSearchText] = useState('');
 
     const themeFont = createMuiTheme({
         typography: {
@@ -43,7 +44,7 @@ function DevPage(props: any){
             <ThemeProvider theme={themeFont}>
                 {pageHeader}
                 {pageHeader.props.logged?
-                    <div className="boxSuccess">
+                    <div>
                         <AppBar position="static" color="primary">
                             <Tabs 
                                 value={indexMenu} 
@@ -58,21 +59,33 @@ function DevPage(props: any){
                                 <Tab label="History" />
                             </Tabs>
                         </AppBar>
-                        <TabPanel value={indexMenu} index={0}>
-                        Item One
-                        </TabPanel>
-                        <TabPanel value={indexMenu} index={1}>
-                        Item Two
-                        </TabPanel>
-                        <TabPanel value={indexMenu} index={2}>
-                        Item Three
-                        </TabPanel>
-                        <TabPanel value={indexMenu} index={3}>
-                        Item Four
-                        </TabPanel>
-                        <TabPanel value={indexMenu} index={4}>
-                        Item Five
-                        </TabPanel>
+
+                        <div className="boxSuccess">
+                            <div className="searchBox">
+                                    <TextField className="inputOutline" label="Search" variant="standard" onChange={(e)=>setSearchText(e.target.value)} />
+                                    <button type="button" id="loginButton">Search</button>
+                                    <button type="button" id="loginButton">+</button>
+                            </div>
+                            <TabPanel value={indexMenu} index={0}>
+                                Item One
+                            </TabPanel>
+
+                            <TabPanel value={indexMenu} index={1}>
+                                Item Two
+                            </TabPanel>
+
+                            <TabPanel value={indexMenu} index={2}>
+                                Item Three
+                            </TabPanel>
+
+                            <TabPanel value={indexMenu} index={3}>
+                                Item Four
+                            </TabPanel>
+                            
+                            <TabPanel value={indexMenu} index={4}>
+                                Item Five
+                            </TabPanel>
+                        </div>
                     </div>
                     :
                     <div className="boxError">

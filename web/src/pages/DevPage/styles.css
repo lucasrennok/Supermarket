@@ -21,3 +21,43 @@
     margin: 4rem;
     border-radius: 2rem;
 }
+
+.boxSuccess{
+    background-color: var(--color-background);
+    border-radius: 0 0 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.searchBox{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    width: 72rem;
+}
+
+.searchBox button{
+    background: var(--color-secondary);
+    color: var(--color-button-text);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    border-style: none;
+    outline: 0;
+    transition-duration: 0.5s;
+}
+
+.searchBox button:hover:not(:active){
+    transition-duration: 0.5s;
+    opacity: 80%;
+    background: var(--color-secondary-darker);
+}
+
+.searchBox button:active{
+    opacity: 50%;
+}
