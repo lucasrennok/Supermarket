@@ -1,15 +1,20 @@
 import { AppBar, createMuiTheme, Tab, Tabs, ThemeProvider } from '@material-ui/core';
-import { TabPanel } from '@material-ui/lab';
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
+import TabPanel from '../../components/TabPanel/TabPanel';
 
 import './styles.css';
 
+
 function DevPage(props: any){
     const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
-    const [value, setValue] = React.useState(0);
+    const [indexMenu, setIndexMenu] = useState(0);
 
     const themeFont = createMuiTheme({
+        typography: {
+            fontFamily: 'Poppins, Arial',
+            fontSize: 22
+        },
         palette: {
             primary: {
               main: 'rgb(226, 248, 217)',
@@ -17,12 +22,12 @@ function DevPage(props: any){
             secondary: {
               main: '#2371b9',
             },
-          },
+        },
     });
 
-    const handleChange = (event: any, newValue: any) => {
-        // console.log(newValue)
-        setValue(newValue);
+    const handleChangeTab = (event: any, index: any) => {
+        
+        setIndexMenu(index);
     };
 
     useEffect(()=>{
@@ -41,8 +46,8 @@ function DevPage(props: any){
                     <div className="boxSuccess">
                         <AppBar position="static" color="primary">
                             <Tabs 
-                                value={value} 
-                                onChange={handleChange} 
+                                value={indexMenu} 
+                                onChange={handleChangeTab} 
                                 indicatorColor="secondary"
                                 textColor="secondary"
                             >
@@ -53,6 +58,21 @@ function DevPage(props: any){
                                 <Tab label="History" />
                             </Tabs>
                         </AppBar>
+                        <TabPanel value={indexMenu} index={0}>
+                        Item One
+                        </TabPanel>
+                        <TabPanel value={indexMenu} index={1}>
+                        Item Two
+                        </TabPanel>
+                        <TabPanel value={indexMenu} index={2}>
+                        Item Three
+                        </TabPanel>
+                        <TabPanel value={indexMenu} index={3}>
+                        Item Four
+                        </TabPanel>
+                        <TabPanel value={indexMenu} index={4}>
+                        Item Five
+                        </TabPanel>
                     </div>
                     :
                     <div className="boxError">
