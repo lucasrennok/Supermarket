@@ -1,14 +1,8 @@
-#page-register{
-    width: 100vw;
-    height: 100vh;
-
+#registerFormComp{
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-
-    color: var(--color-text-in-primary);
-    background: var(--color-primary);
 }
 
 #registerForm{

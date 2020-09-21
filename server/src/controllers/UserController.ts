@@ -79,6 +79,44 @@ export default class UserController{
         return response.status(201).json({"error": 0, "user": selectedUsers[0]});
     }
 
+    async getAllUsersData(request: Request, response: Response){
+        const {user, password} = request.query;
+
+        //If something is wrong with the data
+        if(user===undefined || password===undefined){
+            return response.status(400).send();
+        }
+
+        const selectedUsers = await db('user')
+            .where('username', '=', user as string);
+
+        let db_password = ''
+        //Pick hash password
+        if(selectedUsers.length!==0){
+            db_password = selectedUsers[0].password
+        }
+
+        //Nothing returned or password is wrong
+        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
+            return response.status(200).json({"error": 1});
+        }
+
+        let selectedAllUsers = {};
+        //Access denied
+        if(selectedUsers[0].type === 'admin'){
+            selectedAllUsers = await db('user')
+                .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
+                .where('user.type', '=', 'user');
+        }else if(selectedUsers[0].type === 'dev'){
+            selectedAllUsers = await db('user')
+                .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url');
+        }else{
+            return response.status(200).json({"error": 2});
+        }
+
+        return response.status(201).json({"error": 0, "users": selectedAllUsers});
+    }
+
     async register(request: Request, response: Response){
         const {
             name,

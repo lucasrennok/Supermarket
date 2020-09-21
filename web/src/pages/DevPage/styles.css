@@ -61,3 +61,8 @@
 .searchBox button:active{
     opacity: 50%;
 }
+
+#userTypeOptions{
+    display: flex;
+    flex-direction: row;
+}

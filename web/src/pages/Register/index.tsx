@@ -6,7 +6,7 @@ import './styles.css';
 function Register(type: string){
     return (
         <div id="page-register">
-            <RegisterForm typeUser={type}/>
+            <RegisterForm typeUser={type} redirect={true}/>
         </div>
     )
 }

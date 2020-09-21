@@ -1,6 +1,7 @@
-import { AppBar, createMuiTheme, Tab, Tabs, TextField, ThemeProvider } from '@material-ui/core';
+import { AppBar, createMuiTheme, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Tab, Tabs, TextField, ThemeProvider } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
+import RegisterForm from '../../components/RegisterForm/RegisterForm';
 import SearchArea from '../../components/SearchArea/SearchArea';
 import TabPanel from '../../components/TabPanel/TabPanel';
 
@@ -15,6 +16,7 @@ function DevPage(props: any){
     const [registerUser, setRegisterUser] = useState({
         activeText: '<- Return',
         desactiveText: '+',
+        typeUser: 'user',
         active: false
     });
 
@@ -87,10 +89,23 @@ function DevPage(props: any){
                             </div>
 
                             <TabPanel value={indexMenu} index={0}>
-                                {/* {registerUser.active?} */}
+                                {registerUser.active? 
+                                <div>
+                                    <FormControl component="fieldset">
+                                        <FormLabel component="legend">User Type</FormLabel>
+                                        <RadioGroup id="userTypeOptions" name="userOption" value={registerUser.typeUser} onChange={(e)=>{setRegisterUser({...registerUser, typeUser: e.target.value})}}>
+                                            <FormControlLabel value="user" control={<Radio color="primary"/>} label="User" />
+                                            <FormControlLabel value="admin" control={<Radio color="primary"/>} label="Admin" />
+                                            <FormControlLabel value="dev" control={<Radio color="primary"/>} label="Dev" />
+                                        </RadioGroup>
+                                    </FormControl>
+                                    <RegisterForm redirect={false} typeUser={registerUser.typeUser}/>
+                                </div>
+                                :
                                 <table>
                                     <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} />
                                 </table>
+                                }
                                 Item One
                             </TabPanel>
 

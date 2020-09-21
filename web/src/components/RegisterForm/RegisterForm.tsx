@@ -7,9 +7,11 @@ import { createMuiTheme, FormHelperText, TextField, ThemeProvider } from '@mater
 import api from '../../services/api';
 import { isValidEmail } from '../../utils/isValidEmail';
 import { Redirect } from 'react-router-dom';
+import { Alert, AlertTitle } from '@material-ui/lab';
 
 interface RegisterProps{
-    typeUser: string;
+    typeUser: string,
+    redirect: boolean
 }
 
 const RegisterForm: React.FC<RegisterProps> = (props) => {
@@ -28,7 +30,7 @@ const RegisterForm: React.FC<RegisterProps> = (props) => {
     const [repeatPasswordError, setRepeatPasswordError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
     const [phoneNumberError, setPhoneNumberError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
 
-    const [redirectToLoginAfterRegister, setRedirectToLoginAfterRegister] = useState(<div></div>);
+    const [outputAfterRegister, setOutputAfterRegister] = useState(<div></div>);
 
     const themeFont = createMuiTheme({
         typography: {
@@ -106,14 +108,24 @@ const RegisterForm: React.FC<RegisterProps> = (props) => {
                         setPhoneNumberError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ Phone number already used.</FormHelperText>)
                     }
                 }else if(data.error===0){
-                    setRedirectToLoginAfterRegister(<Redirect to="/user" />);
+                    if(props.redirect){
+                        setOutputAfterRegister(<Redirect to={"/"+props.typeUser} />);
+                    }else{
+                        setOutputAfterRegister(
+                        <div className="alertBox">
+                            <Alert className="alertBox" variant="outlined" severity="success" color="info">
+                                <AlertTitle><strong>Success</strong></AlertTitle>        
+                                Successfully registered!
+                            </Alert>
+                        </div>);
+                    }
                 }
             })
         }
     }
 
     return (
-        <div id="page-register">
+        <div id="registerFormComp">
             <ThemeProvider theme={themeFont}>
                 <form noValidate autoComplete="off">
                     <fieldset id="registerForm">
@@ -160,11 +172,11 @@ const RegisterForm: React.FC<RegisterProps> = (props) => {
 
                         <div className="buttonsBox">
                             <button type="submit" onClick={handleRegister}>Submit</button>
+                            {outputAfterRegister}
                         </div>
 
                     </fieldset>
                 </form>
-                {redirectToLoginAfterRegister}
             </ThemeProvider>
         </div>
     )
