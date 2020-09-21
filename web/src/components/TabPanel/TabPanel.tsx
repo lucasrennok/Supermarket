@@ -1,6 +1,8 @@
 import { Box, createMuiTheme, ThemeProvider, Typography } from "@material-ui/core";
 import React from 'react';
 
+import './styles.css'
+
 interface TabPanelPropTypes{
     index: number,
     value: number
@@ -26,7 +28,7 @@ const TabPanel: React.FC<TabPanelPropTypes> = (props) => {
         <ThemeProvider theme={themeFont}>
             {value === index && (
             <Box bgcolor="#F0F0F7" display="flex" p={3} alignContent="center" justifyContent="center" borderRadius="0 0 2rem 2rem">
-                <Typography>{children}</Typography>
+                <Typography component={'span'}>{children}</Typography>
             </Box>
             )}
         </ThemeProvider>

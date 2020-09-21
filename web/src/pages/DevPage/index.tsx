@@ -1,6 +1,7 @@
 import { AppBar, createMuiTheme, Tab, Tabs, TextField, ThemeProvider } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
+import SearchArea from '../../components/SearchArea/SearchArea';
 import TabPanel from '../../components/TabPanel/TabPanel';
 
 import './styles.css';
@@ -10,6 +11,12 @@ function DevPage(props: any){
     const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
     const [indexMenu, setIndexMenu] = useState(0);
     const [searchText, setSearchText] = useState('');
+    const [searchTextAux, setSearchTextAux] = useState('');
+    const [registerUser, setRegisterUser] = useState({
+        activeText: '<- Return',
+        desactiveText: '+',
+        active: false
+    });
 
     const themeFont = createMuiTheme({
         typography: {
@@ -27,7 +34,9 @@ function DevPage(props: any){
     });
 
     const handleChangeTab = (event: any, index: any) => {
-        
+        setRegisterUser({...registerUser, active: false})
+        setSearchText('');
+        setSearchTextAux('');
         setIndexMenu(index);
     };
 
@@ -62,27 +71,54 @@ function DevPage(props: any){
 
                         <div className="boxSuccess">
                             <div className="searchBox">
-                                    <TextField className="inputOutline" label="Search" variant="standard" onChange={(e)=>setSearchText(e.target.value)} />
-                                    <button type="button" id="loginButton">Search</button>
-                                    <button type="button" id="loginButton">+</button>
+                                    {registerUser.active? 
+                                    <p></p>
+                                    :
+                                    <div className="searchBox">
+                                        <TextField color='secondary' value={searchTextAux} className="inputOutline" label="Search" variant="standard" onChange={(e)=>setSearchTextAux(e.target.value)} />
+                                        <button type="button" id="loginButton" onClick={()=>{setSearchText(searchTextAux)}}>Search</button>
+                                    </div>
+                                    }
+                                    {indexMenu<=1 &&
+                                    (<button type="button" id="loginButton" onClick={()=>{setRegisterUser({...registerUser, active: !registerUser.active})}}>
+                                        {registerUser.active? registerUser.activeText:registerUser.desactiveText}
+                                    </button>)
+                                    }
                             </div>
+
                             <TabPanel value={indexMenu} index={0}>
+                                {/* {registerUser.active?} */}
+                                <table>
+                                    <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} />
+                                </table>
                                 Item One
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={1}>
+                                <table>
+                                    <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} />
+                                </table>
                                 Item Two
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
+                                <table>
+                                    <SearchArea order='asc' orderBy='name' text={indexMenu===2? searchText:''} typeSearch={2} />
+                                </table>
                                 Item Three
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={3}>
+                                <table>
+                                    <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} />
+                                </table>
                                 Item Four
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
+                                <table>
+                                    <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} />
+                                </table>
                                 Item Five
                             </TabPanel>
                         </div>
