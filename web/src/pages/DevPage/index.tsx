@@ -102,38 +102,28 @@ function DevPage(props: any){
                                     <RegisterForm redirect={false} typeUser={registerUser.typeUser} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 </div>
                                 :
-                                <table>
-                                    <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} />
-                                </table>
+                                <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 }
                                 Item One
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={1}>
-                                <table>
-                                    <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} />
-                                </table>
+                                <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} adminuser={props.location.state.username} adminpass={props.location.state.password} />
                                 Item Two
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
-                                <table>
-                                    <SearchArea order='asc' orderBy='name' text={indexMenu===2? searchText:''} typeSearch={2} />
-                                </table>
+                                <SearchArea order='asc' orderBy='name' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password} />
                                 Item Three
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={3}>
-                                <table>
-                                    <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} />
-                                </table>
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} adminuser={props.location.state.username} adminpass={props.location.state.password} />
                                 Item Four
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
-                                <table>
-                                    <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} />
-                                </table>
+                                {/* <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password} /> */}
                                 Item Five
                             </TabPanel>
                         </div>
