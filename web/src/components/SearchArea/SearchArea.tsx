@@ -1,7 +1,9 @@
-import { createMuiTheme, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, ThemeProvider } from "@material-ui/core";
+import { Button, createMuiTheme, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, TextField, ThemeProvider } from "@material-ui/core";
 import React, { useEffect, useState } from 'react';
-import { forEachChild } from "typescript";
 import api from "../../services/api";
+import DeleteIcon from '../../assets/images/icons/deleteIcon.png'
+import EditIcon from '../../assets/images/icons/editIcon.png'
+import MagnifierIcon from '../../assets/images/icons/magnifierIcon.png'
 
 import './styles.css'
 
@@ -17,7 +19,7 @@ interface SearchAreaPropTypes{
 const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     const [sortColumn, setSortColumn] = useState(props.orderBy);
     const [typeSort, setTypeSort] = useState(props.order)
-    const [dataRows, setDataRows] = useState([<TableRow></TableRow>,])
+    const [dataRows, setDataRows] = useState([<TableRow key='rowCleaned'></TableRow>])
     
     const themeFont = createMuiTheme({
         typography: {
@@ -29,12 +31,11 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     useEffect(()=>{
         if(props.typeSearch===0){
             api.get('/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)).then(response => {
-                console.log(response.data)
                 const dataUsers = response.data.users;
                 for(let i=0; i<dataUsers.length; i++){
-                    let auxVector = dataRows
+                    let auxVector = dataRows;
                     auxVector[auxVector.length] = (
-                        <TableRow key={'row-number'+i}>
+                        <TableRow key={'row-number-'+i}  >
                             <TableCell key={'user-'+i+'-username'} align='left' padding='default'>
                                 {dataUsers[i].username}
                             </TableCell>
@@ -50,11 +51,19 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                             <TableCell key={'user-'+i+'-type'} align='left' padding='default'>
                                 {dataUsers[i].type}
                             </TableCell>
+                            <TableCell key={'user-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
+                                <Button><img src={DeleteIcon} width="15"/></Button>
+                            </TableCell>
+                            <TableCell key={'user-'+i+'-edit'} onClick={() => {console.log('editar')}} align='right' padding='none'>
+                                <Button><img src={EditIcon} width="15"/></Button>
+                            </TableCell>
+                            <TableCell key={'user-'+i+'-search'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
+                                <Button><img src={MagnifierIcon} width="15"/></Button>
+                            </TableCell>
                         </TableRow>
                     )
-                    setDataRows([...dataRows, ...auxVector]);
+                    setDataRows([...auxVector]);
                 }
-                console.log(dataRows)
             });
         }
     },[]);
@@ -109,13 +118,13 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
 
     return (
         <TableContainer>
-            <Table>
-                <TableHead>
+            <Table key='table'>
+                <TableHead key='tableHead'>
                     <ThemeProvider theme={themeFont}>
                     <TableRow key='first-row'>
                         {tableHeaderNamesColumns[props.typeSearch].map((tableHeaderColumn) => (
                         <TableCell
-                            key={tableHeaderColumn.id}
+                            key={tableHeaderColumn.id+props.typeSearch}
                             align={tableHeaderColumn.numeric ? 'right' : 'left'}
                             padding={tableHeaderColumn.disablePadding ? 'none' : 'default'}
                             // @ts-ignore
@@ -128,18 +137,13 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                                 onClick={() => {createSortHandler(tableHeaderColumn.id)}}
                             >
                             <strong>{tableHeaderColumn.label}</strong>
-                            {sortColumn === tableHeaderColumn.id ? (
-                                <span>
-                                {typeSort === 'desc' ? '_Sorted Descending_' : '_Sorted Ascending_'}
-                                </span>
-                            ) : null}
                             </TableSortLabel>
                         </TableCell>
                         ))}
                     </TableRow>
                     </ThemeProvider>
                 </TableHead>
-                <TableBody>
+                <TableBody key='tableBody'>
                     {dataRows}
                 </TableBody>
             </Table>
