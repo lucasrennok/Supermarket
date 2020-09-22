@@ -29,11 +29,13 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     });
 
     useEffect(()=>{
+        const stringGetSearch = '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)
         if(props.typeSearch===0){
-            api.get('/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)).then(response => {
+            //reset
+            api.get(stringGetSearch).then(response => {
                 const dataUsers = response.data.users;
+                let auxVector = [<TableRow key='rowCleaned'></TableRow>];
                 for(let i=0; i<dataUsers.length; i++){
-                    let auxVector = dataRows;
                     auxVector[auxVector.length] = (
                         <TableRow key={'row-number-'+i}  >
                             <TableCell key={'user-'+i+'-username'} align='left' padding='default'>
@@ -62,11 +64,11 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                             </TableCell>
                         </TableRow>
                     )
-                    setDataRows([...auxVector]);
                 }
+                setDataRows(auxVector);
             });
         }
-    },[]);
+    },[sortColumn, typeSort]);
 
     const tableHeaderNamesColumns = [
         [ //Users

@@ -80,10 +80,10 @@ export default class UserController{
     }
 
     async getAllUsersData(request: Request, response: Response){
-        const {user, password} = request.query;
+        const {user, password, columnOrder, order} = request.query;
 
         //If something is wrong with the data
-        if(user===undefined || password===undefined){
+        if(user===undefined || password===undefined || order===undefined){
             return response.status(400).send();
         }
 
@@ -106,10 +106,12 @@ export default class UserController{
         if(selectedUsers[0].type === 'admin'){
             selectedAllUsers = await db('user')
                 .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                .where('user.type', '=', 'user');
+                .where('user.type', '=', 'user')
+                .orderBy(columnOrder as string, order as string);
         }else if(selectedUsers[0].type === 'dev'){
             selectedAllUsers = await db('user')
-                .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url');
+                .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
+                .orderBy(columnOrder as string, order as string);
         }else{
             return response.status(200).json({"error": 2});
         }
