@@ -13,7 +13,8 @@ interface SearchAreaPropTypes{
     orderBy: string,
     order: string,
     adminuser: string,
-    adminpass: string
+    adminpass: string,
+    filter: string
 }
 
 const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
@@ -30,7 +31,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
 
     useEffect(()=>{
         const stringGetSearch = [
-            '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text),
+            '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
             
         ]
         //reset

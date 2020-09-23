@@ -99,6 +99,11 @@ function DevPage(props: any){
         setFilters(constFilters[indexMenu])
     },[indexMenu]);
 
+    useEffect(()=>{
+        setSearchText('');
+        setSearchTextAux('');
+    },[filterSelected]);
+
     return (
         <div id="dev-page">
             <ThemeProvider theme={themeFont}>
@@ -155,28 +160,28 @@ function DevPage(props: any){
                                     <RegisterForm redirect={false} typeUser={registerUser.typeUser} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 </div>
                                 :
-                                <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
+                                <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} adminuser={props.location.state.username} adminpass={props.location.state.password} filter={filterSelected}/>
                                 }
                                 Item One
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={1}>
-                                <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} adminuser={props.location.state.username} adminpass={props.location.state.password} />
+                                <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 Item Two
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
-                                <SearchArea order='asc' orderBy='name' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password} />
+                                <SearchArea order='asc' orderBy='name' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 Item Three
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={3}>
-                                <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} adminuser={props.location.state.username} adminpass={props.location.state.password} />
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 Item Four
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
-                                <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password} />
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 Item Five
                             </TabPanel>
                         </div>
