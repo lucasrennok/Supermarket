@@ -1,12 +1,12 @@
-import { AppBar, createMuiTheme, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Tab, Tabs, TextField, ThemeProvider } from '@material-ui/core';
+import { AppBar, Select, createMuiTheme, FormControl, FormControlLabel, FormLabel, MenuItem, Radio, RadioGroup, Tab, Tabs, TextField, ThemeProvider } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import RegisterForm from '../../components/RegisterForm/RegisterForm';
 import SearchArea from '../../components/SearchArea/SearchArea';
 import TabPanel from '../../components/TabPanel/TabPanel';
+import FiltersIcon from '../../assets/images/icons/filtersIcon.png'
 
 import './styles.css';
-
 
 function DevPage(props: any){
     const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
@@ -19,6 +19,50 @@ function DevPage(props: any){
         typeUser: 'user',
         active: false
     });
+
+    const [filters, setFilters] = useState([<MenuItem value="all">All</MenuItem>])
+    const [filterSelected, setFilterSelected] = useState('all')
+
+    const constFilters = [
+        [
+            <MenuItem key="user0" value="all">All</MenuItem>,
+            <MenuItem key="user1" value="username">Username</MenuItem>,
+            <MenuItem key="user2" value="name">Name</MenuItem>,
+            <MenuItem key="user3" value="email">E-mail</MenuItem>,
+            <MenuItem key="user4" value="phone">Phone</MenuItem>,
+            <MenuItem key="user5" value="type">Type</MenuItem>,
+        ],
+        [
+            <MenuItem key="categories0" value="all">All</MenuItem>,
+            <MenuItem key="categories1" value="name">Name</MenuItem>,
+            <MenuItem key="categories2" value="description">Description</MenuItem>,
+        ],
+        [
+            <MenuItem key="products0" value="all">All</MenuItem>,
+            <MenuItem key="products1" value="id">ID</MenuItem>,
+            <MenuItem key="products2" value="name">Name</MenuItem>,
+            <MenuItem key="products3" value="description">Description</MenuItem>,
+            <MenuItem key="products4" value="category">Category</MenuItem>,
+            <MenuItem key="products5" value="provider">Provider</MenuItem>,
+        ],
+        [
+            <MenuItem key="offers0" value="all">All</MenuItem>,
+            <MenuItem key="offers1" value="id">ID</MenuItem>,
+            <MenuItem key="offers2" value="price">Price</MenuItem>,
+            <MenuItem key="offers3" value="quantity">Quantity</MenuItem>,
+            <MenuItem key="offers4" value="product">Product</MenuItem>,
+            <MenuItem key="offers5" value="provider">Provider</MenuItem>,
+            <MenuItem key="offers6" value="status">Status</MenuItem>,
+        ],
+        [
+            <MenuItem key="history0" value="all">All</MenuItem>,
+            <MenuItem key="history1" value="id">ID</MenuItem>,
+            <MenuItem key="history2" value="time">Time</MenuItem>,
+            <MenuItem key="history3" value="username">Username</MenuItem>,
+            <MenuItem key="history4" value="type">Type</MenuItem>,
+            <MenuItem key="history5" value="action">Action</MenuItem>,
+        ],
+    ]
 
     const themeFont = createMuiTheme({
         typography: {
@@ -50,6 +94,11 @@ function DevPage(props: any){
         }
     },[props.location.state])
 
+    useEffect(()=>{
+        setFilterSelected('all');
+        setFilters(constFilters[indexMenu])
+    },[indexMenu]);
+
     return (
         <div id="dev-page">
             <ThemeProvider theme={themeFont}>
@@ -78,6 +127,10 @@ function DevPage(props: any){
                                     :
                                     <div className="searchBox">
                                         <TextField color='secondary' value={searchTextAux} className="inputOutline" label="Search" variant="standard" onChange={(e)=>setSearchTextAux(e.target.value)} />
+                                        <img src={FiltersIcon} alt="filters icon" width="18" />
+                                        <Select id="select" value={filterSelected} onChange={(e: any)=>{setFilterSelected(e.target.value);}} autoWidth>
+                                            {filters}
+                                        </Select>
                                         <button type="button" id="loginButton" onClick={()=>{setSearchText(searchTextAux)}}>Search</button>
                                     </div>
                                     }
@@ -123,7 +176,7 @@ function DevPage(props: any){
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
-                                {/* <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password} /> */}
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password} />
                                 Item Five
                             </TabPanel>
                         </div>

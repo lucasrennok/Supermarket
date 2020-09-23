@@ -1,4 +1,4 @@
-import { Button, createMuiTheme, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, TextField, ThemeProvider } from "@material-ui/core";
+import { Button, createMuiTheme, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, ThemeProvider } from "@material-ui/core";
 import React, { useEffect, useState } from 'react';
 import api from "../../services/api";
 import DeleteIcon from '../../assets/images/icons/deleteIcon.png'
@@ -31,7 +31,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     useEffect(()=>{
         const stringGetSearch = [
             '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text),
-
+            
         ]
         //reset
         api.get(stringGetSearch[props.typeSearch]).then(response => {
@@ -55,13 +55,13 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                 }
                 tableCells = [...tableCells,
                     <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
-                        <Button><img src={DeleteIcon} width="15"/></Button>
+                        <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
                     </TableCell>,
                     <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
-                        <Button><img src={EditIcon} width="15"/></Button>
+                        <Button><img src={EditIcon} alt="edit" width="15"/></Button>
                     </TableCell>,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-search'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
-                        <Button><img src={MagnifierIcon} width="15"/></Button>
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
+                        <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
                     </TableCell>
                 ]
                 auxVector[auxVector.length] = (
@@ -72,7 +72,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             }
             setDataRows(auxVector);
         });
-    },[sortColumn, typeSort]);
+    },[sortColumn, typeSort, props.text]);
 
     const tableHeaderNamesColumns = [
         [ //Users

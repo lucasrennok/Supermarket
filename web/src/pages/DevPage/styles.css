@@ -43,6 +43,11 @@
     width: 72rem;
 }
 
+.searchBox img{
+    margin-left: 1rem;
+    margin-right: 0.5rem;
+}
+
 .searchBox button{
     background: var(--color-secondary);
     color: var(--color-button-text);
