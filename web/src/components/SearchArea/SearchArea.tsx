@@ -19,7 +19,7 @@ interface SearchAreaPropTypes{
 const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     const [sortColumn, setSortColumn] = useState(props.orderBy);
     const [typeSort, setTypeSort] = useState(props.order)
-    const [dataRows, setDataRows] = useState([<TableRow key='rowCleaned'></TableRow>])
+    const [dataRows, setDataRows] = useState([<TableRow key="rowCleaned"></TableRow>])
     
     const themeFont = createMuiTheme({
         typography: {
@@ -29,45 +29,49 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     });
 
     useEffect(()=>{
-        const stringGetSearch = '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)
-        if(props.typeSearch===0){
-            //reset
-            api.get(stringGetSearch).then(response => {
-                const dataUsers = response.data.users;
-                let auxVector = [<TableRow key='rowCleaned'></TableRow>];
-                for(let i=0; i<dataUsers.length; i++){
-                    auxVector[auxVector.length] = (
-                        <TableRow key={'row-number-'+i}  >
-                            <TableCell key={'user-'+i+'-username'} align='left' padding='default'>
-                                {dataUsers[i].username}
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-name'} align='left' padding='default'>
-                                {dataUsers[i].name}
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-email'} align='left' padding='default'>
-                                {dataUsers[i].email}
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-phone'} align='left' padding='default'>
-                                {dataUsers[i].phone}
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-type'} align='left' padding='default'>
-                                {dataUsers[i].type}
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
-                                <Button><img src={DeleteIcon} width="15"/></Button>
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-edit'} onClick={() => {console.log('editar')}} align='right' padding='none'>
-                                <Button><img src={EditIcon} width="15"/></Button>
-                            </TableCell>
-                            <TableCell key={'user-'+i+'-search'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
-                                <Button><img src={MagnifierIcon} width="15"/></Button>
-                            </TableCell>
-                        </TableRow>
-                    )
+        const stringGetSearch = [
+            '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text),
+
+        ]
+        //reset
+        api.get(stringGetSearch[props.typeSearch]).then(response => {
+            let dataToUse: any;
+            for(let valueData in response.data){
+                if(valueData!=='error'){
+                    dataToUse = response.data[valueData]
                 }
-                setDataRows(auxVector);
-            });
-        }
+            }
+            let auxVector = [];
+            for(let i=0; i<dataToUse.length; i++){
+                let tableCells = [];
+                for(let value in dataToUse[i]){
+                    if(value!=='image_url'){
+                        tableCells[tableCells.length] = (
+                            <TableCell key={'col'+props.typeSearch+'-'+i+'-'+value} align='left' padding='default'>
+                                {dataToUse[i][value]}
+                            </TableCell>
+                        )
+                    }
+                }
+                tableCells = [...tableCells,
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
+                        <Button><img src={DeleteIcon} width="15"/></Button>
+                    </TableCell>,
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
+                        <Button><img src={EditIcon} width="15"/></Button>
+                    </TableCell>,
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-search'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
+                        <Button><img src={MagnifierIcon} width="15"/></Button>
+                    </TableCell>
+                ]
+                auxVector[auxVector.length] = (
+                    <TableRow key={'row-number-'+i}  >
+                        {tableCells}
+                    </TableRow>
+                )
+            }
+            setDataRows(auxVector);
+        });
     },[sortColumn, typeSort]);
 
     const tableHeaderNamesColumns = [
@@ -83,6 +87,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             { id: 'description', numeric: false, disablePadding: false, label: 'Description' },
         ],
         [ //Products
+            { id: 'id', numeric: false, disablePadding: false, label: 'ID' },
             { id: 'name', numeric: false, disablePadding: false, label: 'Name' },
             { id: 'description', numeric: false, disablePadding: false, label: 'Description' },
             { id: 'category', numeric: false, disablePadding: false, label: 'Category' },
