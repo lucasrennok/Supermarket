@@ -133,7 +133,7 @@ function DevPage(props: any){
                                     <div className="searchBox">
                                         <TextField color='secondary' value={searchTextAux} className="inputOutline" label="Search" variant="standard" onChange={(e)=>setSearchTextAux(e.target.value)} />
                                         <img src={FiltersIcon} alt="filters icon" width="18" />
-                                        <Select id="select" value={filterSelected} onChange={(e: any)=>{setFilterSelected(e.target.value);}} autoWidth>
+                                        <Select color="secondary" id="select" value={filterSelected} onChange={(e: any)=>{setFilterSelected(e.target.value);}} autoWidth>
                                             {filters}
                                         </Select>
                                         <button type="button" id="loginButton" onClick={()=>{setSearchText(searchTextAux)}}>Search</button>

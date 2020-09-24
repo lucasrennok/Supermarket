@@ -13,7 +13,9 @@ routes.get('/login', userController.login);
 routes.post('/category', categoryController.create);
 routes.get('/category', categoryController.get);
 
-routes.get('/allusers', userController.getAllUsersData);
+routes.get('/getusers', userController.getAllUsersData);
+routes.get('/alterusers', userController.getAllUsersData);
+routes.get('/deleteusers', userController.getAllUsersData);
 
 
 export default routes;

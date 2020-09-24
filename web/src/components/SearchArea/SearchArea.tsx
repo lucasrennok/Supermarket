@@ -31,7 +31,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
 
     useEffect(()=>{
         const stringGetSearch = [
-            '/allusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
+            '/getusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
             
         ]
         //reset
@@ -54,13 +54,13 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                         )
                     }
                 }
-                tableCells = [...tableCells,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
-                        <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
-                    </TableCell>,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
-                        <Button><img src={EditIcon} alt="edit" width="15"/></Button>
-                    </TableCell>,
+                    tableCells = [...tableCells,
+                        <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
+                            <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
+                        </TableCell>,
+                        <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
+                            <Button><img src={EditIcon} alt="edit" width="15"/></Button>
+                        </TableCell>,
                     <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
                         <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
                     </TableCell>
