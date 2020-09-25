@@ -7,13 +7,14 @@ import TabPanel from '../../components/TabPanel/TabPanel';
 import FiltersIcon from '../../assets/images/icons/filtersIcon.png'
 
 import './styles.css';
+import CategoryForm from '../../components/CategoryForm/CategoryForm';
 
 function DevPage(props: any){
     const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
     const [indexMenu, setIndexMenu] = useState(0);
     const [searchText, setSearchText] = useState('');
     const [searchTextAux, setSearchTextAux] = useState('');
-    const [registerUser, setRegisterUser] = useState({
+    const [createSomething, setCreateSomething] = useState({
         activeText: '<- Return',
         desactiveText: '+',
         typeUser: 'user',
@@ -80,7 +81,7 @@ function DevPage(props: any){
     });
 
     const handleChangeTab = (event: any, index: any) => {
-        setRegisterUser({...registerUser, active: false})
+        setCreateSomething({...createSomething, active: false})
         setSearchText('');
         setSearchTextAux('');
         setIndexMenu(index);
@@ -127,7 +128,7 @@ function DevPage(props: any){
 
                         <div className="boxSuccess">
                             <div className="searchBox">
-                                    {registerUser.active? 
+                                    {createSomething.active? 
                                     <p></p>
                                     :
                                     <div className="searchBox">
@@ -140,24 +141,24 @@ function DevPage(props: any){
                                     </div>
                                     }
                                     {indexMenu<=1 &&
-                                    (<button type="button" id="loginButton" onClick={()=>{setRegisterUser({...registerUser, active: !registerUser.active})}}>
-                                        {registerUser.active? registerUser.activeText:registerUser.desactiveText}
+                                    (<button type="button" id="loginButton" onClick={()=>{setCreateSomething({...createSomething, active: !createSomething.active})}}>
+                                        {createSomething.active? createSomething.activeText:createSomething.desactiveText}
                                     </button>)
                                     }
                             </div>
 
                             <TabPanel value={indexMenu} index={0}>
-                                {registerUser.active? 
+                                {createSomething.active? 
                                 <div>
                                     <FormControl component="fieldset">
                                         <FormLabel component="legend">User Type</FormLabel>
-                                        <RadioGroup id="userTypeOptions" name="userOption" value={registerUser.typeUser} onChange={(e)=>{setRegisterUser({...registerUser, typeUser: e.target.value})}}>
+                                        <RadioGroup id="userTypeOptions" name="userOption" value={createSomething.typeUser} onChange={(e)=>{setCreateSomething({...createSomething, typeUser: e.target.value})}}>
                                             <FormControlLabel value="user" control={<Radio color="primary"/>} label="User" />
                                             <FormControlLabel value="admin" control={<Radio color="primary"/>} label="Admin" />
                                             <FormControlLabel value="dev" control={<Radio color="primary"/>} label="Dev" />
                                         </RadioGroup>
                                     </FormControl>
-                                    <RegisterForm redirect={false} typeUser={registerUser.typeUser} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
+                                    <RegisterForm redirect={false} typeUser={createSomething.typeUser} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 </div>
                                 :
                                 <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} adminuser={props.location.state.username} adminpass={props.location.state.password} filter={filterSelected}/>
@@ -166,7 +167,13 @@ function DevPage(props: any){
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={1}>
+                                {createSomething.active? 
+                                <div>
+                                    <CategoryForm adminuser={props.location.state.username} adminpass={props.location.state.password}/>
+                                </div>
+                                :
                                 <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                }
                                 Item Two
                             </TabPanel>
 

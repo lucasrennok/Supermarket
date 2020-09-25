@@ -59,7 +59,7 @@ export default class CategoryController{
 
         //Nothing returned or password is wrong
         if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
+            return response.status(401).send();
         }
 
         //Access denied
@@ -77,11 +77,11 @@ export default class CategoryController{
 
             await trx.commit();
 
-            return response.status(201).send();
+            return response.status(201).json({"error": 0});
         }catch(err){
             await trx.rollback();
     
-            return response.status(400).send()
+            return response.status(200).json({"error": 1})
         }
     }
 }
