@@ -32,6 +32,9 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     useEffect(()=>{
         const stringGetSearch = [
             '/getusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
+            '/getsearchcategories?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
+            '/getproducts?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
+            '/getoffers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
             
         ]
         //reset

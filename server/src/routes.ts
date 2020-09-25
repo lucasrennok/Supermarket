@@ -15,6 +15,7 @@ routes.post('/register', userController.register);
 routes.get('/login', userController.login);
 
 routes.post('/createcategory', categoryController.create);
+routes.get('/getsearchcategories', categoryController.getAllCategoriesData);
 routes.get('/getcategories', categoryController.get);
 // routes.get('/altercategory', categoryController.get);
 // routes.get('/deletecategory', categoryController.get);

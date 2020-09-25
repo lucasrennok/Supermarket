@@ -12,6 +12,29 @@ export default class CategoryController{
         return response.status(201).json({"error": 0, "category": selectedCategories});
     }
 
+    async getAllCategoriesData(request: Request, response: Response){
+        const {columnOrder, order, textSearch, filter} = request.query;
+
+        //If something is wrong with the data
+        if(order===undefined || textSearch===undefined || filter===undefined){
+            return response.status(400).send();
+        }
+
+        let selectedAllCategories = {};
+        if(filter==='all'){
+            selectedAllCategories = await db('category')
+                .where('category.name', 'like', '%'+textSearch+'%')
+                .orWhere('category.description', 'like', '%'+textSearch+'%')
+                .orderBy(columnOrder as string, order as string);
+        }else{
+            selectedAllCategories = await db('category')
+                .where('category.'+filter, 'like', '%'+textSearch+'%')
+                .orderBy(columnOrder as string, order as string);
+        }
+
+        return response.status(201).json({"error": 0, "categories": selectedAllCategories});
+    }
+
     async create(request: Request, response: Response){
         const {
             name,
