@@ -9,7 +9,7 @@ export default class CategoryController{
 
         const selectedCategories = await db('category');
 
-        return response.status(201).json({"error": 0, "category": selectedCategories});
+        return response.status(201).json({"error": 0, "pk": "name","category": selectedCategories});
     }
 
     async getAllCategoriesData(request: Request, response: Response){
@@ -32,7 +32,7 @@ export default class CategoryController{
                 .orderBy(columnOrder as string, order as string);
         }
 
-        return response.status(201).json({"error": 0, "categories": selectedAllCategories});
+        return response.status(201).json({"error": 0, "pk": "name", "categories": selectedAllCategories});
     }
 
     async create(request: Request, response: Response){

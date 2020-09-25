@@ -163,7 +163,6 @@ function DevPage(props: any){
                                 :
                                 <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} adminuser={props.location.state.username} adminpass={props.location.state.password} filter={filterSelected}/>
                                 }
-                                Item One
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={1}>
@@ -174,22 +173,18 @@ function DevPage(props: any){
                                 :
                                 <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 }
-                                Item Two
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
                                 <SearchArea order='asc' orderBy='id' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
-                                Item Three
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={3}>
                                 <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
-                                Item Four
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
                                 <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
-                                Item Five
                             </TabPanel>
                         </div>
                     </div>

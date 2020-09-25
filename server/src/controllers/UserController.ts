@@ -76,7 +76,7 @@ export default class UserController{
             return response.status(200).json({"error": 2});
         }
 
-        return response.status(201).json({"error": 0, "user": selectedUsers[0]});
+        return response.status(201).json({"error": 0, "pk": "username","user": selectedUsers[0]});
     }
 
     async getAllUsersData(request: Request, response: Response){
@@ -141,14 +141,14 @@ export default class UserController{
             return response.status(200).json({"error": 2});
         }
 
-        return response.status(201).json({"error": 0, "users": selectedAllUsers});
+        return response.status(201).json({"error": 0, "pk": "username","users": selectedAllUsers});
     }
 
     async deleteUser(request: Request, response: Response){
-        const {user, password, username} = request.query;
+        const {user, password, usernamedel} = request.query;
 
         //If something is wrong with the data
-        if(user===undefined || password===undefined || username===undefined){
+        if(user===undefined || password===undefined || usernamedel===undefined){
             return response.status(400).send();
         }
 
@@ -166,11 +166,24 @@ export default class UserController{
             return response.status(200).json({"error": 1});
         }
 
+        const userToDelete = await db('user')
+            .where('username', '=', usernamedel as string);
+
+        if(userToDelete.length===0){
+            return response.status(200).json({"error": 1});
+        }
+
         //Access denied
-        if(selectedUsers[0].type === 'admin'){
-            
+        if(selectedUsers[0].type === 'admin' && userToDelete[0].type === 'user'){
+            //remove
+            await db('user')
+                .where('username', '=', usernamedel as string)
+                .del();
         }else if(selectedUsers[0].type === 'dev'){
-            
+            //remove
+            await db('user')
+                .where('username', '=', usernamedel as string)
+                .del();
         }else{
             return response.status(200).json({"error": 2});
         }

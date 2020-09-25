@@ -37,7 +37,7 @@ export default class OfferController{
         const selectedOffers = await db('offer')
             .where('product_id', '=', product_id as string);
 
-        return response.status(201).json({"error": 0, "offers": selectedOffers});
+        return response.status(201).json({"error": 0, "pk": "id","offers": selectedOffers});
     }
 
     async getAllOffersData(request: Request, response: Response){
@@ -65,7 +65,7 @@ export default class OfferController{
                 .orderBy(columnOrder as string, order as string);
         }
 
-        return response.status(201).json({"error": 0, "offers": selectedAllOffers});
+        return response.status(201).json({"error": 0, "pk": "id","offers": selectedAllOffers});
     }
 
     async create(request: Request, response: Response){

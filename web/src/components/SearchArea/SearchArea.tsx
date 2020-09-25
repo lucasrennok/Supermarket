@@ -40,13 +40,17 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
         //reset
         api.get(stringGetSearch[props.typeSearch]).then(response => {
             let dataToUse: any;
+            let primaryKeySave = '';
             for(let valueData in response.data){
-                if(valueData!=='error'){
+                if(valueData==='pk'){
+                    primaryKeySave = response.data[valueData];
+                }else if(valueData!=='error'){
                     dataToUse = response.data[valueData]
                 }
             }
             let auxVector = [];
             for(let i=0; i<dataToUse.length; i++){
+                let primaryKeyValue = '';
                 let tableCells = [];
                 for(let value in dataToUse[i]){
                     if(value!=='image_url'){
@@ -56,14 +60,17 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                             </TableCell>
                         )
                     }
+                    if(value===primaryKeySave){
+                        primaryKeyValue = dataToUse[i][value];
+                    }
                 }
-                    tableCells = [...tableCells,
-                        <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {console.log('deletar')}} align='right' padding='none'>
-                            <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
-                        </TableCell>,
-                        <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
-                            <Button><img src={EditIcon} alt="edit" width="15"/></Button>
-                        </TableCell>,
+                tableCells = [...tableCells,
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {handleDeleteThis(props.typeSearch, primaryKeyValue)}} align='right' padding='none'>
+                        <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
+                    </TableCell>,
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
+                        <Button><img src={EditIcon} alt="edit" width="15"/></Button>
+                    </TableCell>,
                     <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
                         <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
                     </TableCell>
@@ -114,6 +121,10 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             { id: 'action', numeric: false, disablePadding: false, label: 'Action' },
         ]
     ];
+
+    function handleDeleteThis(tableToDel: number, valuePKToDel: string){
+        console.log(tableToDel, valuePKToDel)
+    }
 
     function createSortHandler(nameToSort: string){
         if(nameToSort===sortColumn){

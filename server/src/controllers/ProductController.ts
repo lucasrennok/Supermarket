@@ -29,7 +29,7 @@ export default class ProductController{
         const selectedProducts = await db('product')
             .where('product.username', '=', user as string);
 
-        return response.status(201).json({"error": 0, "products": selectedProducts});
+        return response.status(201).json({"error": 0, "pk": "id","products": selectedProducts});
     }
 
     async getAllProductsData(request: Request, response: Response){
@@ -74,7 +74,7 @@ export default class ProductController{
                 .orderBy(columnOrder as string, order as string);
         }
 
-        return response.status(201).json({"error": 0, "products": selectedAllProducts});
+        return response.status(201).json({"error": 0, "pk": "id","products": selectedAllProducts});
     }
 
     async create(request: Request, response: Response){
