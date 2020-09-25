@@ -26,13 +26,13 @@ routes.get('/getusers', userController.getAllUsersData);
 
 routes.get('/getproducts', productController.getAllProductsData);
 routes.get('/getmyproducts', productController.getProductPrivilegeUser);
-routes.get('/createproduct', productController.create);
+routes.post('/createproduct', productController.create);
 // routes.get('/alterproduct', productController.getAllUsersData);
 // routes.get('/deleteproduct', productController.getAllUsersData);
 
 routes.get('/getoffers', offerController.getAllOffersData);
 routes.get('/getmyoffers', offerController.getOfferPrivilegeUser);
-routes.get('/createoffer', offerController.create);
+routes.post('/createoffer', offerController.create);
 // routes.get('/alterproduct', productController.getAllUsersData);
 // routes.get('/deleteproduct', productController.getAllUsersData);
 

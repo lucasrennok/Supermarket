@@ -41,25 +41,11 @@ export default class OfferController{
     }
 
     async getAllOffersData(request: Request, response: Response){
-        const {user, password, columnOrder, order, textSearch, filter} = request.query;
+        const {columnOrder, order, textSearch, filter} = request.query;
 
         //If something is wrong with the data
-        if(user===undefined || password===undefined || order===undefined || textSearch===undefined || filter===undefined){
+        if(order===undefined || textSearch===undefined || filter===undefined){
             return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
         }
 
         let selectedAllOffers = {};
@@ -69,7 +55,7 @@ export default class OfferController{
                 .where('offer.id', 'like', '%'+textSearch+'%')
                 .orWhere('offer.price', 'like', '%'+textSearch+'%')
                 .orWhere('offer.quantity', 'like', '%'+textSearch+'%')
-                .orWhere('offer.product', 'like', '%'+textSearch+'%')
+                .orWhere('offer.product_id', 'like', '%'+textSearch+'%')
                 .orWhere('offer.provider', 'like', '%'+textSearch+'%')
                 .orWhere('offer.status', 'like', '%'+textSearch+'%')
                 .orderBy(columnOrder as string, order as string);
@@ -123,7 +109,7 @@ export default class OfferController{
         let trx = await db.transaction();
 
         try{
-            await trx('product').insert({
+            await trx('offer').insert({
                 price,
                 quantity,
                 product_id: productId,

@@ -171,7 +171,7 @@ function DevPage(props: any){
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
-                                <SearchArea order='asc' orderBy='name' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 Item Three
                             </TabPanel>
 

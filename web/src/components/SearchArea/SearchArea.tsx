@@ -34,7 +34,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             '/getusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
             '/getsearchcategories?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
             '/getproducts?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
-            '/getoffers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
+            '/getoffers?columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
             
         ]
         //reset
@@ -102,6 +102,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             { id: 'price', numeric: false, disablePadding: false, label: 'Price' },
             { id: 'quantity', numeric: false, disablePadding: false, label: 'Quantity' },
             { id: 'product', numeric: false, disablePadding: false, label: 'Product' },
+            { id: 'product_type', numeric: false, disablePadding: false, label: 'Type_Un' },
             { id: 'provider', numeric: false, disablePadding: false, label: 'Provider' },
             { id: 'status', numeric: false, disablePadding: false, label: 'Status' },
         ],
