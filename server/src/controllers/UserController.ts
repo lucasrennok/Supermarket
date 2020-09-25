@@ -144,6 +144,40 @@ export default class UserController{
         return response.status(201).json({"error": 0, "users": selectedAllUsers});
     }
 
+    async deleteUser(request: Request, response: Response){
+        const {user, password, username} = request.query;
+
+        //If something is wrong with the data
+        if(user===undefined || password===undefined || username===undefined){
+            return response.status(400).send();
+        }
+
+        const selectedUsers = await db('user')
+            .where('username', '=', user as string);
+
+        let db_password = ''
+        //Pick hash password
+        if(selectedUsers.length!==0){
+            db_password = selectedUsers[0].password
+        }
+
+        //Nothing returned or password is wrong
+        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
+            return response.status(200).json({"error": 1});
+        }
+
+        //Access denied
+        if(selectedUsers[0].type === 'admin'){
+            
+        }else if(selectedUsers[0].type === 'dev'){
+            
+        }else{
+            return response.status(200).json({"error": 2});
+        }
+
+        return response.status(201).json({"error": 0});
+    }
+
     async register(request: Request, response: Response){
         const {
             name,

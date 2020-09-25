@@ -2,7 +2,7 @@ import {Request, Response} from 'express';
 import db from "../database/connections";
 import bcrypt from 'bcrypt';
 
-export default class UserController{
+export default class CategoryController{
 
     async get(request: Request, response: Response){
         const {} = request.query;
