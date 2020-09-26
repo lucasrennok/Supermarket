@@ -15,26 +15,26 @@ routes.post('/register', userController.register);
 routes.get('/login', userController.login);
 
 routes.post('/createcategory', categoryController.create);
-routes.get('/getsearchcategories', categoryController.getAllCategoriesData);
-routes.get('/getcategories', categoryController.get);
+routes.get('/getcategory', categoryController.getAllCategoriesData);
+routes.get('/getallcategory', categoryController.get);
 // routes.get('/altercategory', categoryController.get);
-// routes.get('/deletecategory', categoryController.get);
+routes.delete('/deletecategory', categoryController.deleteCategory);
 
-routes.get('/getusers', userController.getAllUsersData);
+routes.get('/getuser', userController.getAllUsersData);
 // routes.get('/alteruser', userController.getAllUsersData);
-// routes.get('/deleteuser', userController.getAllUsersData);
+routes.delete('/deleteuser', userController.deleteUser);
 
-routes.get('/getproducts', productController.getAllProductsData);
-routes.get('/getmyproducts', productController.getProductPrivilegeUser);
+routes.get('/getproduct', productController.getAllProductsData);
+routes.get('/getmyproduct', productController.getProductPrivilegeUser);
 routes.post('/createproduct', productController.create);
 // routes.get('/alterproduct', productController.getAllUsersData);
-// routes.get('/deleteproduct', productController.getAllUsersData);
+routes.delete('/deleteproduct', productController.deleteProduct);
 
-routes.get('/getoffers', offerController.getAllOffersData);
-routes.get('/getmyoffers', offerController.getOfferPrivilegeUser);
+routes.get('/getoffer', offerController.getAllOffersData);
+routes.get('/getmyoffer', offerController.getOfferPrivilegeUser);
 routes.post('/createoffer', offerController.create);
 // routes.get('/alterproduct', productController.getAllUsersData);
-// routes.get('/deleteproduct', productController.getAllUsersData);
+routes.delete('/deleteoffer', offerController.deleteOffer);
 
 
 export default routes;

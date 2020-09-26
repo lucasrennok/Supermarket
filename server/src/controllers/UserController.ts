@@ -145,10 +145,10 @@ export default class UserController{
     }
 
     async deleteUser(request: Request, response: Response){
-        const {user, password, usernamedel} = request.query;
+        const {user, password, pktodel} = request.query;
 
         //If something is wrong with the data
-        if(user===undefined || password===undefined || usernamedel===undefined){
+        if(user===undefined || password===undefined || pktodel===undefined){
             return response.status(400).send();
         }
 
@@ -167,7 +167,7 @@ export default class UserController{
         }
 
         const userToDelete = await db('user')
-            .where('username', '=', usernamedel as string);
+            .where('username', '=', pktodel as string);
 
         if(userToDelete.length===0){
             return response.status(200).json({"error": 1});
@@ -177,12 +177,12 @@ export default class UserController{
         if(selectedUsers[0].type === 'admin' && userToDelete[0].type === 'user'){
             //remove
             await db('user')
-                .where('username', '=', usernamedel as string)
+                .where('username', '=', pktodel as string)
                 .del();
         }else if(selectedUsers[0].type === 'dev'){
             //remove
             await db('user')
-                .where('username', '=', usernamedel as string)
+                .where('username', '=', pktodel as string)
                 .del();
         }else{
             return response.status(200).json({"error": 2});

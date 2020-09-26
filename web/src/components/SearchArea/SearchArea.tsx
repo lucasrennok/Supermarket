@@ -10,6 +10,7 @@ import './styles.css'
 interface SearchAreaPropTypes{
     text: string,
     typeSearch: number,
+    typeSearchName: string,
     orderBy: string,
     order: string,
     adminuser: string,
@@ -30,15 +31,8 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     });
 
     useEffect(()=>{
-        const stringGetSearch = [
-            '/getusers?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
-            '/getsearchcategories?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
-            '/getproducts?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
-            '/getoffers?columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter),
-            
-        ]
         //reset
-        api.get(stringGetSearch[props.typeSearch]).then(response => {
+        api.get('/get'+props.typeSearchName+'?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(props.text)+'&filter='+encodeURIComponent(props.filter)).then(response => {
             let dataToUse: any;
             let primaryKeySave = '';
             for(let valueData in response.data){
@@ -65,7 +59,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                     }
                 }
                 tableCells = [...tableCells,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {handleDeleteThis(props.typeSearch, primaryKeyValue)}} align='right' padding='none'>
+                    <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {handleDeleteThis(primaryKeyValue)}} align='right' padding='none'>
                         <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
                     </TableCell>,
                     <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
@@ -122,8 +116,8 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
         ]
     ];
 
-    function handleDeleteThis(tableToDel: number, valuePKToDel: string){
-        console.log(tableToDel, valuePKToDel)
+    function handleDeleteThis(valuePKToDel: string){
+        api.delete('/delete'+props.typeSearchName+'?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&pktodel='+encodeURIComponent(valuePKToDel))
     }
 
     function createSortHandler(nameToSort: string){

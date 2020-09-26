@@ -161,7 +161,7 @@ function DevPage(props: any){
                                     <RegisterForm redirect={false} typeUser={createSomething.typeUser} adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 </div>
                                 :
-                                <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} adminuser={props.location.state.username} adminpass={props.location.state.password} filter={filterSelected}/>
+                                <SearchArea order='asc' orderBy='username' text={indexMenu===0? searchText:''} typeSearch={0} typeSearchName="user" adminuser={props.location.state.username} adminpass={props.location.state.password} filter={filterSelected}/>
                                 }
                             </TabPanel>
 
@@ -171,20 +171,20 @@ function DevPage(props: any){
                                     <CategoryForm adminuser={props.location.state.username} adminpass={props.location.state.password}/>
                                 </div>
                                 :
-                                <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                <SearchArea order='asc' orderBy='name' text={indexMenu===1? searchText:''} typeSearch={1} typeSearchName="category" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                                 }
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
-                                <SearchArea order='asc' orderBy='id' text={indexMenu===2? searchText:''} typeSearch={2} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===2? searchText:''} typeSearch={2} typeSearchName="product" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={3}>
-                                <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===3? searchText:''} typeSearch={3} typeSearchName="offer" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
-                                <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} typeSearchName="history" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                             </TabPanel>
                         </div>
                     </div>

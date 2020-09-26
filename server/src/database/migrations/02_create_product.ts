@@ -13,15 +13,15 @@ export async function up(knex: Knex){
             .notNullable()
             .references('name')
             .inTable('category')
-            .onDelete('CASCADE')
-            .onUpdate('CASCADE');
+            .onUpdate('CASCADE')
+            .onDelete('CASCADE');
 
         table.string('username')
             .notNullable()
             .references('username')
             .inTable('user')
-            .onDelete('CASCADE')
-            .onUpdate('CASCADE');
+            .onUpdate('CASCADE')
+            .onDelete('CASCADE');
     });
 }
 

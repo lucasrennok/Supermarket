@@ -11,8 +11,8 @@ export async function up(knex: Knex){
             .notNullable()
             .references('id')
             .inTable('product')
-            .onDelete('CASCADE')
-            .onUpdate('CASCADE');
+            .onUpdate('CASCADE')
+            .onDelete('CASCADE');
 
         table.enu('quantity_type', ['kg', 'un', 'g']).notNullable();
 
