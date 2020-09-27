@@ -1,8 +1,8 @@
 import Knex from 'knex';
 
-//Create a 'offer' table
+//Create a 'history' table
 export async function up(knex: Knex){
-    return knex.schema.createTable('offer', table => {
+    return knex.schema.createTable('history', table => {
         table.increments('id').primary();
         table.float('price').notNullable();
         table.integer('quantity').notNullable();
@@ -24,5 +24,5 @@ export async function up(knex: Knex){
 
 //Drop table when something gone wrong
 export async function down(knex: Knex){
-    return knex.schema.dropTable('offer');
+    return knex.schema.dropTable('history');
 }
