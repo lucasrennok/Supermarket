@@ -4,21 +4,9 @@ import Knex from 'knex';
 export async function up(knex: Knex){
     return knex.schema.createTable('history', table => {
         table.increments('id').primary();
-        table.float('price').notNullable();
-        table.integer('quantity').notNullable();
-
-        table.integer('product_id')
-            .notNullable()
-            .references('id')
-            .inTable('product')
-            .onUpdate('CASCADE')
-            .onDelete('CASCADE');
-
-        table.enu('quantity_type', ['kg', 'un', 'g']).notNullable();
-
-        table.string('provider').notNullable();
-
-        table.string('status').notNullable();
+        table.timestamp('created_at').defaultTo(knex.fn.now());
+        table.string('username').notNullable();
+        table.string('action').notNullable();
     });
 }
 
