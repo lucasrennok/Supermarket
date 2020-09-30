@@ -107,6 +107,11 @@ export default class OfferController{
             return response.status(200).json({"error": 2});
         }
 
+        await db('history').insert({
+            username: user,
+            action: 'DEL OFFER '+pktodel
+        })
+
         return response.status(201).json({"error": 0});
     }
 
@@ -159,6 +164,11 @@ export default class OfferController{
                 quantity_type: quantityType,
                 status
             });
+
+            await db('history').insert({
+                username: user,
+                action: 'ADD OFFER '+productId
+            })
 
             await trx.commit();
 
