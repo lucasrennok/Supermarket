@@ -116,6 +116,11 @@ export default class ProductController{
             return response.status(200).json({"error": 2});
         }
 
+        await db('history').insert({
+            username: user,
+            action: 'DEL PRODUCT '+pktodel
+        })
+
         return response.status(201).json({"error": 0});
     }
 
@@ -165,6 +170,11 @@ export default class ProductController{
                 category,
                 username: user
             });
+
+            await trx('history').insert({
+                username: user,
+                action: 'ADD PRODUCT '+name
+            })
 
             await trx.commit();
 
