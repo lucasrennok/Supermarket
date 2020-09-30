@@ -188,6 +188,11 @@ export default class UserController{
             return response.status(200).json({"error": 2});
         }
 
+        await db('history').insert({
+            username: user,
+            action: 'DEL USER '+pktodel
+        })
+
         return response.status(201).json({"error": 0});
     }
 
@@ -249,6 +254,11 @@ export default class UserController{
                 type,
                 image_url
             });
+
+            await trx('history').insert({
+                username: adminuser,
+                action: 'ADD USER '+username
+            })
 
             await trx.commit();
 
