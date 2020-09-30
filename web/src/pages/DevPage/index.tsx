@@ -58,9 +58,8 @@ function DevPage(props: any){
         [
             <MenuItem key="history0" value="all">All</MenuItem>,
             <MenuItem key="history1" value="id">ID</MenuItem>,
-            <MenuItem key="history2" value="time">Time</MenuItem>,
+            <MenuItem key="history2" value="created_at">Time</MenuItem>,
             <MenuItem key="history3" value="username">Username</MenuItem>,
-            <MenuItem key="history4" value="type">Type</MenuItem>,
             <MenuItem key="history5" value="action">Action</MenuItem>,
         ],
     ]

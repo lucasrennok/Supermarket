@@ -109,9 +109,8 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
         ],
         [ //History
             { id: 'id', numeric: false, disablePadding: false, label: 'ID_Request' },
-            { id: 'time', numeric: false, disablePadding: false, label: 'Time' },
+            { id: 'created_at', numeric: false, disablePadding: false, label: 'Time' },
             { id: 'username', numeric: false, disablePadding: false, label: 'Username' },
-            { id: 'type', numeric: false, disablePadding: false, label: 'Type' },
             { id: 'action', numeric: false, disablePadding: false, label: 'Action' },
         ]
     ];
