@@ -3,12 +3,14 @@ import UserController from './controllers/UserController';
 import CategoryController from './controllers/CategoryController';
 import ProductController from './controllers/ProductController'
 import OfferController from './controllers/OfferController';
+import HistoryController from './controllers/HistoryController';
 
 const routes = express.Router();
 const userController = new UserController();
 const categoryController = new CategoryController();
 const productController = new ProductController();
 const offerController = new OfferController();
+const historyController = new HistoryController();
 
 //Here are the routes that can be accessed
 routes.post('/register', userController.register);
@@ -36,5 +38,6 @@ routes.post('/createoffer', offerController.create);
 // routes.get('/alterproduct', productController.getAllUsersData);
 routes.delete('/deleteoffer', offerController.deleteOffer);
 
+routes.get('/gethistory', historyController.getHistory);
 
 export default routes;
