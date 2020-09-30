@@ -74,6 +74,11 @@ export default class CategoryController{
             return response.status(200).json({"error": 2});
         }
 
+        await db('history').insert({
+            username: user,
+            action: 'DEL CATEGORY '+pktodel
+        })
+
         return response.status(201).json({"error": 0});
     }
 
@@ -116,6 +121,11 @@ export default class CategoryController{
                 name,
                 description
             });
+
+            await db('history').insert({
+                username,
+                action: 'ADD CATEGORY '+name
+            })
 
             await trx.commit();
 
