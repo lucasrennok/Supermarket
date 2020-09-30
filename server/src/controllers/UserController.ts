@@ -42,6 +42,11 @@ export default class UserController{
                         type: objDev.type,
                         image_url: objDev.image_url
                     });
+                    
+                    await trx('history').insert({
+                        username: 'System',
+                        action: 'ADD USER '+objDev.username
+                    })
         
                     await trx.commit();
                 }catch(err){
