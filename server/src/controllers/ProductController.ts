@@ -152,6 +152,10 @@ export default class ProductController{
         if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
             return response.status(200).json({"error": 1});
         }
+        
+        if(selectedUsers[0].type==='user'){
+            return response.status(200).json({"error": 2});
+        }
 
         const selectedCategories = await db('category')
             .where('name', '=', category as string);

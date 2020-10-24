@@ -27,7 +27,7 @@ routes.get('/getuser', userController.getAllUsersData);
 routes.delete('/deleteuser', userController.deleteUser);
 
 routes.get('/getproduct', productController.getAllProductsData);
-routes.get('/getmyproduct', productController.getProductPrivilegeUser);
+// routes.get('/getmyproduct', productController.getProductPrivilegeUser);
 routes.post('/createproduct', productController.create);
 // routes.get('/alterproduct', productController.getAllUsersData);
 routes.delete('/deleteproduct', productController.deleteProduct);
