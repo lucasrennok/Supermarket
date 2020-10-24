@@ -13,7 +13,7 @@ export default class CategoryController{
     }
 
     async getAllCategoriesData(request: Request, response: Response){
-        const {columnOrder, order, textSearch, filter} = request.query;
+        const {columnOrder, order, textSearch, filter, exact} = request.query;
 
         //If something is wrong with the data
         if(order===undefined || textSearch===undefined || filter===undefined){
@@ -21,7 +21,11 @@ export default class CategoryController{
         }
 
         let selectedAllCategories = {};
-        if(filter==='all'){
+        if(exact==='true'){
+            selectedAllCategories = await db('category')
+                .where('category.name', '=', textSearch as string);
+            return response.status(201).json({"error": 0, "pk": "name", "category": selectedAllCategories});
+        }else if(filter==='all'){
             selectedAllCategories = await db('category')
                 .where('category.name', 'like', '%'+textSearch+'%')
                 .orWhere('category.description', 'like', '%'+textSearch+'%')

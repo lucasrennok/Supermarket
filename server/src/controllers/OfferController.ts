@@ -41,7 +41,7 @@ export default class OfferController{
     }
 
     async getAllOffersData(request: Request, response: Response){
-        const {columnOrder, order, textSearch, filter} = request.query;
+        const {columnOrder, order, textSearch, filter, exact} = request.query;
 
         //If something is wrong with the data
         if(order===undefined || textSearch===undefined || filter===undefined){
@@ -50,7 +50,11 @@ export default class OfferController{
 
         let selectedAllOffers = {};
         //Access denied
-        if(filter==='all'){
+        if(exact==='true'){
+            selectedAllOffers = await db('offer')
+                .where('offer.id', '=', textSearch as string);
+            return response.status(201).json({"error": 0, "pk": "id", "offer": selectedAllOffers});
+        }else if(filter==='all'){
             selectedAllOffers = await db('offer')
                 .where('offer.id', 'like', '%'+textSearch+'%')
                 .orWhere('offer.price', 'like', '%'+textSearch+'%')

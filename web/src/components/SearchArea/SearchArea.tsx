@@ -66,7 +66,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                         <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
                             <Button><img src={EditIcon} alt="edit" width="15"/></Button>
                         </TableCell>,
-                        <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
+                        <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {handleShowThis(primaryKeyValue, primaryKeySave)}} align='right' padding='none'>
                             <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
                         </TableCell>
                     ]
@@ -119,6 +119,19 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
 
     function handleDeleteThis(valuePKToDel: string){
         api.delete('/delete'+props.typeSearchName+'?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&pktodel='+encodeURIComponent(valuePKToDel))
+    }
+
+    function handleShowThis(valuePKToShow: string, PKTable: string){
+        api.get('/get'+props.typeSearchName+'?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(valuePKToShow)+'&filter='+encodeURIComponent(PKTable)+'&exact=true')
+            .then(response => {
+                let data = response.data
+                console.log(data)
+                if(data.category.lenght === 0){
+                    console.log('errado')
+                }else{
+                    console.log('certo')
+                }
+            })
     }
 
     function createSortHandler(nameToSort: string){

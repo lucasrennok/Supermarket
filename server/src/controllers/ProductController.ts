@@ -33,7 +33,7 @@ export default class ProductController{
     }
 
     async getAllProductsData(request: Request, response: Response){
-        const {user, password, columnOrder, order, textSearch, filter} = request.query;
+        const {user, password, columnOrder, order, textSearch, filter, exact} = request.query;
 
         //If something is wrong with the data
         if(user===undefined || password===undefined || order===undefined || textSearch===undefined || filter===undefined){
@@ -60,7 +60,11 @@ export default class ProductController{
 
         let selectedAllProducts = {};
         //Access denied
-        if(filter==='all'){
+        if(exact==='true'){
+            selectedAllProducts = await db('product')
+                .where('product.id', '=', textSearch as string);
+            return response.status(201).json({"error": 0, "pk": "id", "product": selectedAllProducts});
+        }else if(filter==='all'){
             selectedAllProducts = await db('product')
                 .where('product.id', 'like', '%'+textSearch+'%')
                 .orWhere('product.name', 'like', '%'+textSearch+'%')
@@ -152,7 +156,7 @@ export default class ProductController{
         if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
             return response.status(200).json({"error": 1});
         }
-        
+
         if(selectedUsers[0].type==='user'){
             return response.status(200).json({"error": 2});
         }

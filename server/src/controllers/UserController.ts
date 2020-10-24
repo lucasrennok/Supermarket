@@ -85,7 +85,7 @@ export default class UserController{
     }
 
     async getAllUsersData(request: Request, response: Response){
-        const {user, password, columnOrder, order, textSearch, filter} = request.query;
+        const {user, password, columnOrder, order, textSearch, filter, exact} = request.query;
 
         //If something is wrong with the data
         if(user===undefined || password===undefined || order===undefined || textSearch===undefined || filter===undefined){
@@ -108,7 +108,11 @@ export default class UserController{
 
         let selectedAllUsers = {};
         //Access denied
-        if(selectedUsers[0].type === 'admin'){
+        if(exact==='true'){
+            selectedAllUsers = await db('user')
+                .where('category.name', '=', textSearch as string);
+            return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
+        }else if(selectedUsers[0].type === 'admin'){
             if(filter==='all'){
                 selectedAllUsers = await db('user')
                     .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
