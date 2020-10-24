@@ -108,12 +108,12 @@ export default class UserController{
 
         let selectedAllUsers = {};
         //Access denied
-        if(exact==='true'){
-            selectedAllUsers = await db('user')
-                .where('category.name', '=', textSearch as string);
-            return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
-        }else if(selectedUsers[0].type === 'admin'){
-            if(filter==='all'){
+        if(selectedUsers[0].type === 'admin'){
+            if(exact==='true'){
+                selectedAllUsers = await db('user')
+                    .where('user.username', '=', textSearch as string);
+                return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
+            }else if(filter==='all'){
                 selectedAllUsers = await db('user')
                     .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
                     .where('user.type', '=', 'user')
@@ -131,7 +131,11 @@ export default class UserController{
                     .orderBy(columnOrder as string, order as string);
             }
         }else if(selectedUsers[0].type === 'dev'){
-            if(filter==='all'){
+            if(exact==='true'){
+                selectedAllUsers = await db('user')
+                    .where('user.username', '=', textSearch as string);
+                return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
+            }else if(filter==='all'){
                 selectedAllUsers = await db('user')
                     .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
                     .where('user.username', 'like', '%'+textSearch+'%')
