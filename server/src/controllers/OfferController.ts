@@ -165,7 +165,7 @@ export default class OfferController{
                 status
             });
 
-            await db('history').insert({
+            await trx('history').insert({
                 username: user,
                 action: 'ADD OFFER '+productId
             })

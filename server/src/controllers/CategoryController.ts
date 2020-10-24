@@ -122,7 +122,7 @@ export default class CategoryController{
                 description
             });
 
-            await db('history').insert({
+            await trx('history').insert({
                 username,
                 action: 'ADD CATEGORY '+name
             })

@@ -47,6 +47,7 @@ const CategoryForm: React.FC<CategoryProps> = (props) => {
                 password: props.adminpass
             }).then(response => {
                 const data = response.data;
+                
                 if(data.error===1){
                     setOutputAfterRegister(
                         <div className="alertBox">

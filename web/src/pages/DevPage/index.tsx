@@ -139,7 +139,7 @@ function DevPage(props: any){
                                         <button type="button" id="loginButton" onClick={()=>{setSearchText(searchTextAux)}}>Search</button>
                                     </div>
                                     }
-                                    {indexMenu<=1 &&
+                                    {indexMenu<=2 &&
                                     (<button type="button" id="loginButton" onClick={()=>{setCreateSomething({...createSomething, active: !createSomething.active})}}>
                                         {createSomething.active? createSomething.activeText:createSomething.desactiveText}
                                     </button>)

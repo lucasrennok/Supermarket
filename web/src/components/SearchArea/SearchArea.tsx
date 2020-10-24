@@ -58,17 +58,19 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                         primaryKeyValue = dataToUse[i][value];
                     }
                 }
-                tableCells = [...tableCells,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {handleDeleteThis(primaryKeyValue)}} align='right' padding='none'>
-                        <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
-                    </TableCell>,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
-                        <Button><img src={EditIcon} alt="edit" width="15"/></Button>
-                    </TableCell>,
-                    <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
-                        <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
-                    </TableCell>
-                ]
+                if(props.typeSearchName!=='history'){
+                    tableCells = [...tableCells,
+                        <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {handleDeleteThis(primaryKeyValue)}} align='right' padding='none'>
+                            <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
+                        </TableCell>,
+                        <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
+                            <Button><img src={EditIcon} alt="edit" width="15"/></Button>
+                        </TableCell>,
+                        <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {console.log('consultar')}} align='right' padding='none'>
+                            <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
+                        </TableCell>
+                    ]
+                }
                 auxVector[auxVector.length] = (
                     <TableRow key={'row-number-'+i}  >
                         {tableCells}
