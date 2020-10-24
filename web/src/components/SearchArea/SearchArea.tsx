@@ -125,9 +125,9 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
         api.get('/get'+props.typeSearchName+'?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&columnOrder='+encodeURIComponent(sortColumn)+'&order='+encodeURIComponent(typeSort)+'&textSearch='+encodeURIComponent(valuePKToShow)+'&filter='+encodeURIComponent(PKTable)+'&exact=true')
             .then(response => {
                 let data = response.data
-                console.log(data)
-                if(data.category.lenght === 0){
-                    console.log('errado')
+                if(data[props.typeSearchName].length !== 1){
+                    // alert
+                    alert("This no more exists at the database.")
                 }else{
                     console.log('certo')
                 }

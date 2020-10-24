@@ -111,6 +111,7 @@ export default class UserController{
         if(selectedUsers[0].type === 'admin'){
             if(exact==='true'){
                 selectedAllUsers = await db('user')
+                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
                     .where('user.username', '=', textSearch as string);
                 return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
             }else if(filter==='all'){
@@ -133,6 +134,7 @@ export default class UserController{
         }else if(selectedUsers[0].type === 'dev'){
             if(exact==='true'){
                 selectedAllUsers = await db('user')
+                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
                     .where('user.username', '=', textSearch as string);
                 return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
             }else if(filter==='all'){
