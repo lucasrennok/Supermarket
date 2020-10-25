@@ -136,11 +136,11 @@ function DevPage(props: any){
                                         <Select color="secondary" id="select" value={filterSelected} onChange={(e: any)=>{setFilterSelected(e.target.value);}} autoWidth>
                                             {filters}
                                         </Select>
-                                        <button type="button" id="loginButton" onClick={()=>{setSearchText(searchTextAux)}}>Search</button>
+                                        <button type="button" id="searchButton" onClick={()=>{setSearchText(searchTextAux)}}>Search</button>
                                     </div>
                                     }
                                     {indexMenu<=2 &&
-                                    (<button type="button" id="loginButton" onClick={()=>{setCreateSomething({...createSomething, active: !createSomething.active})}}>
+                                    (<button type="button" id="createButton" onClick={()=>{setCreateSomething({...createSomething, active: !createSomething.active})}}>
                                         {createSomething.active? createSomething.activeText:createSomething.desactiveText}
                                     </button>)
                                     }

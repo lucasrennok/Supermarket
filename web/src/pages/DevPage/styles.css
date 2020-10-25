@@ -72,3 +72,11 @@
     display: flex;
     flex-direction: row;
 }
+
+#searchButton{
+    margin-left: 3rem;
+}
+
+#createButton{
+    margin-left: 3rem;
+}

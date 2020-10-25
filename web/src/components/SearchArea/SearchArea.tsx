@@ -6,6 +6,7 @@ import EditIcon from '../../assets/images/icons/editIcon.png'
 import MagnifierIcon from '../../assets/images/icons/magnifierIcon.png'
 
 import './styles.css'
+import Tuple from "../Tuple/Tuple";
 
 interface SearchAreaPropTypes{
     text: string,
@@ -22,6 +23,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     const [sortColumn, setSortColumn] = useState(props.orderBy);
     const [typeSort, setTypeSort] = useState(props.order)
     const [dataRows, setDataRows] = useState([<TableRow key="rowCleaned"></TableRow>])
+    const [showTuple, setShowTuple] = useState([false,<div>Before</div>])
     
     const themeFont = createMuiTheme({
         typography: {
@@ -62,9 +64,6 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                     tableCells = [...tableCells,
                         <TableCell key={'col'+props.typeSearch+'-'+i+'-delete'} onClick={() => {handleDeleteThis(primaryKeyValue)}} align='right' padding='none'>
                             <Button><img src={DeleteIcon} alt="delete" width="15"/></Button>
-                        </TableCell>,
-                        <TableCell key={'col'+props.typeSearch+'-'+i+'-edit'} onClick={() => {console.log('editar',dataToUse[i].username)}} align='right' padding='none'>
-                            <Button><img src={EditIcon} alt="edit" width="15"/></Button>
                         </TableCell>,
                         <TableCell key={'col'+props.typeSearch+'-'+i+'-show'} onClick={() => {handleShowThis(primaryKeyValue, primaryKeySave)}} align='right' padding='none'>
                             <Button><img src={MagnifierIcon} alt="show" width="15"/></Button>
@@ -129,7 +128,9 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                     // alert
                     alert("This no more exists at the database.")
                 }else{
-                    console.log('certo')
+                    // Abrir a consulta
+                    console.log('certo', data[props.typeSearchName])
+                    setShowTuple([true, <Tuple>After</Tuple>])
                 }
             })
     }
@@ -149,35 +150,44 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
 
     return (
         <TableContainer>
-            <Table key='table'>
-                <TableHead key='tableHead'>
-                    <ThemeProvider theme={themeFont}>
-                    <TableRow key='first-row'>
-                        {tableHeaderNamesColumns[props.typeSearch].map((tableHeaderColumn) => (
-                        <TableCell
-                            key={tableHeaderColumn.id+props.typeSearch}
-                            align={tableHeaderColumn.numeric ? 'right' : 'left'}
-                            padding={tableHeaderColumn.disablePadding ? 'none' : 'default'}
-                            // @ts-ignore
-                            sortDirection={sortColumn === tableHeaderColumn.id ? typeSort : false}
-                        >
-                            <TableSortLabel
-                                active={sortColumn === tableHeaderColumn.id}
+            {showTuple[0]===false?
+                <Table key='table'>
+                    <TableHead key='tableHead'>
+                        <ThemeProvider theme={themeFont}>
+                        <TableRow key='first-row'>
+                            {tableHeaderNamesColumns[props.typeSearch].map((tableHeaderColumn) => (
+                            <TableCell
+                                key={tableHeaderColumn.id+props.typeSearch}
+                                align={tableHeaderColumn.numeric ? 'right' : 'left'}
+                                padding={tableHeaderColumn.disablePadding ? 'none' : 'default'}
                                 // @ts-ignore
-                                direction={sortColumn === tableHeaderColumn.id ? typeSort : 'asc'}
-                                onClick={() => {createSortHandler(tableHeaderColumn.id)}}
+                                sortDirection={sortColumn === tableHeaderColumn.id ? typeSort : false}
                             >
-                            <strong>{tableHeaderColumn.label}</strong>
-                            </TableSortLabel>
-                        </TableCell>
-                        ))}
-                    </TableRow>
-                    </ThemeProvider>
-                </TableHead>
-                <TableBody key='tableBody'>
-                    {dataRows}
-                </TableBody>
-            </Table>
+                                <TableSortLabel
+                                    active={sortColumn === tableHeaderColumn.id}
+                                    // @ts-ignore
+                                    direction={sortColumn === tableHeaderColumn.id ? typeSort : 'asc'}
+                                    onClick={() => {createSortHandler(tableHeaderColumn.id)}}
+                                >
+                                <strong>{tableHeaderColumn.label}</strong>
+                                </TableSortLabel>
+                            </TableCell>
+                            ))}
+                        </TableRow>
+                        </ThemeProvider>
+                    </TableHead>
+                    <TableBody key='tableBody'>
+                        {dataRows}
+                    </TableBody>
+                </Table>
+                :
+                <div>
+                    <button type="button" id="returnButton" onClick={()=>{setShowTuple([false, <div>Before</div>])}}>
+                        {'<-'} Return
+                    </button>
+                    {showTuple[1]}
+                </div>
+            }
         </TableContainer>
     );
 }
