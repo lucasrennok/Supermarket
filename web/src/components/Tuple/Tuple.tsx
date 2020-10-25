@@ -8,7 +8,7 @@ import MagnifierIcon from '../../assets/images/icons/magnifierIcon.png'
 import './styles.css'
 
 interface TuplePropTypes{
-    arrayThings?: []
+    arrayThings?: [{"label": string, "disabled": boolean}]
 }
 
 const Tuple: React.FC<TuplePropTypes> = (props) => {
@@ -16,10 +16,12 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
     return (
         <div>
             Test
-            <Button><img src={EditIcon} alt="edit" width="15"/></Button>
-            <div className="inputBox">
-                <TextField required className="inputOutline" label="E-mail" variant="standard" onChange={(e)=>console.log(e.target.value)}/>
-            </div>
+            {props.arrayThings && props.arrayThings.map(thing => {
+                return (<div className="inputBox">
+                    <TextField required className="inputOutline" label={thing.label} variant="standard" onChange={(e)=>console.log(e.target.value)} disabled={thing.disabled}/>
+                    <Button><img src={EditIcon} alt="edit" width="15"/></Button>
+                </div>)
+            })}
         </div>
     );
 }
