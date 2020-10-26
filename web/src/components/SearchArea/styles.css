@@ -1,3 +1,8 @@
+#return{
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+}
 
 #returnButton{
     background: var(--color-secondary);

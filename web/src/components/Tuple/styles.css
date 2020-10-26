@@ -1,0 +1,8 @@
+.inputBox{
+    display: flex;
+    flex-direction: row;
+}
+
+.inputOutline{
+    width: 50rem;
+}

@@ -130,7 +130,18 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                 }else{
                     // Abrir a consulta
                     console.log('certo', data[props.typeSearchName])
-                    setShowTuple([true, <Tuple>After</Tuple>])
+                    let array: [{"label": string, "data": any, "disabled": boolean, "image": boolean}]
+                    const jsonData = data[props.typeSearchName][0]
+                    array = [{"label": "label", "data": "data", "disabled": false, "image": false}]
+                    array.pop()
+                    Object.keys(jsonData).forEach(key => {
+                        array.push({"label": key, "data": jsonData[key], "disabled": false, "image": false})
+                    })
+                    if(array.length>0){
+                        setShowTuple([true, <Tuple arrayThings={array}>After</Tuple>])
+                    }else{
+                        setShowTuple([true, <div>ERROR! NOT FOUND</div>])
+                    }
                 }
             })
     }
@@ -181,7 +192,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                     </TableBody>
                 </Table>
                 :
-                <div>
+                <div id="return">
                     <button type="button" id="returnButton" onClick={()=>{setShowTuple([false, <div>Before</div>])}}>
                         {'<-'} Return
                     </button>
