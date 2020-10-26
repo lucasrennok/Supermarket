@@ -12,16 +12,17 @@ interface TuplePropTypes{
 }
 
 const Tuple: React.FC<TuplePropTypes> = (props) => {
-    
+    const [allData, setAllData] = useState({})
+
     return (
-        <div>
+        <div id="tupleComp">
             {props.arrayThings && props.arrayThings.map(thing => {
                 return (<div className="inputBox" key={thing.label}>
                     {thing.image && <img src={thing.data} alt="image" />}
-                    <TextField required className="inputOutline" label={thing.label} variant="standard" onChange={(e)=>console.log(e.target.value)} disabled={thing.disabled}/>
-                    <Button><img src={EditIcon} alt="edit" width="15"/></Button>
+                    <TextField required className="inputOutline" defaultValue={thing.data} label={thing.label} variant="standard" onChange={(e)=>{setAllData({...allData, [thing.label]: e.target.value})}} disabled={thing.disabled}/>
                 </div>)
             })}
+            <Button id="confirmButton"><img src={EditIcon} alt="edit" width="15"/>Send New Data</Button>
         </div>
     );
 }

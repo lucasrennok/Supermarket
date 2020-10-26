@@ -6,3 +6,21 @@
 .inputOutline{
     width: 50rem;
 }
+
+#tupleComp{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#confirmButton{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+#confirmButton img{
+    margin: 0rem 1rem 0rem 0rem;
+}
