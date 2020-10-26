@@ -1,7 +1,12 @@
 #return{
     display: flex;
     flex-direction: column;
-    margin: auto;
+    justify-content: center;
+    align-items: center;
+}
+
+#return button{
+    width: 20%;
 }
 
 #returnButton{
