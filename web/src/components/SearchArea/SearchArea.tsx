@@ -138,7 +138,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                         array.push({"label": key, "data": jsonData[key], "disabled": false, "image": false})
                     })
                     if(array.length>0){
-                        setShowTuple([true, <Tuple arrayThings={array}>After</Tuple>])
+                        setShowTuple([true, <Tuple arrayThings={array} type={props.typeSearchName} PKTable={PKTable} valuePK={valuePKToShow} adminuser={props.adminuser} adminpass={props.adminpass}>After</Tuple>])
                     }else{
                         setShowTuple([true, <div>ERROR! NOT FOUND</div>])
                     }
