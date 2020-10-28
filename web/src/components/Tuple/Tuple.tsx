@@ -1,9 +1,7 @@
 import { Button, TextField } from "@material-ui/core";
 import React, { useEffect, useState } from 'react';
 import api from "../../services/api";
-import DeleteIcon from '../../assets/images/icons/deleteIcon.png'
 import EditIcon from '../../assets/images/icons/editIcon.png'
-import MagnifierIcon from '../../assets/images/icons/magnifierIcon.png'
 
 import './styles.css'
 
@@ -20,21 +18,38 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
     const [allData, setAllData] = useState({})
 
     function handleEditTuple(){
-        Object.keys(allData).forEach((key: string) => {
+        Object.keys(allData).forEach(async (key: string) => {
             //@ts-ignore
             let dataOfKey = allData[key]
+            if(props.PKTable !== key){
+                await api.post('alter'+props.type, {
+                    valuePk: props.valuePK,
+                    change: key,
+                    valueChange: dataOfKey,
+                    user: props.adminuser,
+                    pass: props.adminpass
+                }).then(response => {
+                    const data = response.data;
+
+                    //output Alert
+                })
+            }
+        })
+        //@ts-ignore
+        let dataOfKey = allData[props.PKTable]
+        if(dataOfKey!==undefined){
             api.post('alter'+props.type, {
-                // pk: props.PKTable,
                 valuePk: props.valuePK,
-                change: key,
+                change: props.PKTable,
                 valueChange: dataOfKey,
                 user: props.adminuser,
                 pass: props.adminpass
             }).then(response => {
                 const data = response.data;
                 //output Alert
+                //if user is updating: redirect to login page
             })
-        })
+        }
     }
 
     return (

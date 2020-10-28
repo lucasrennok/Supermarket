@@ -19,22 +19,22 @@ routes.get('/login', userController.login);
 routes.post('/createcategory', categoryController.create);
 routes.get('/getcategory', categoryController.getAllCategoriesData);
 routes.get('/getallcategory', categoryController.get);
-// routes.get('/altercategory', categoryController.alterCategory);
+// routes.post('/altercategory', categoryController.alterCategory);
 routes.delete('/deletecategory', categoryController.deleteCategory);
 
 routes.get('/getuser', userController.getAllUsersData);
-routes.get('/alteruser', userController.alterUser);
+routes.post('/alteruser', userController.alterUser);
 routes.delete('/deleteuser', userController.deleteUser);
 
 routes.get('/getproduct', productController.getAllProductsData);
 routes.post('/createproduct', productController.create);
-// routes.get('/alterproduct', productController.alterProduct);
+// routes.post('/alterproduct', productController.alterProduct);
 routes.delete('/deleteproduct', productController.deleteProduct);
 
 routes.get('/getoffer', offerController.getAllOffersData);
 routes.get('/getmyoffer', offerController.getOfferPrivilegeUser);
 routes.post('/createoffer', offerController.create);
-// routes.get('/alteroffer', productController.alterOffer);
+// routes.post('/alteroffer', productController.alterOffer);
 routes.delete('/deleteoffer', offerController.deleteOffer);
 
 routes.get('/gethistory', historyController.getHistory);
