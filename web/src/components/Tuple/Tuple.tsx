@@ -4,6 +4,7 @@ import api from "../../services/api";
 import EditIcon from '../../assets/images/icons/editIcon.png'
 
 import './styles.css'
+import { Redirect } from "react-router-dom";
 
 interface TuplePropTypes{
     arrayThings?: [{"label": string, "data": any, "disabled": boolean, "image": boolean}],
@@ -16,6 +17,7 @@ interface TuplePropTypes{
 
 const Tuple: React.FC<TuplePropTypes> = (props) => {
     const [allData, setAllData] = useState({})
+    const [redirectLoginPage, setRedirectLoginPage] = useState([<div></div>]);
 
     function handleEditTuple(){
         Object.keys(allData).forEach(async (key: string) => {
@@ -47,7 +49,9 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
             }).then(response => {
                 const data = response.data;
                 //output Alert
-                //if user is updating: redirect to login page
+                if(props.adminuser === props.valuePK){
+                    setRedirectLoginPage([<Redirect to="/dev" />]);
+                }
             })
         }
     }
@@ -61,6 +65,7 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
                 </div>)
             })}
             <Button id="confirmButton" onClick={()=>{handleEditTuple()}}><img src={EditIcon} alt="edit" width="15"/>Send New Data</Button>
+            {redirectLoginPage}
         </div>
     );
 }
