@@ -95,8 +95,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             { id: 'id', numeric: false, disablePadding: false, label: 'ID' },
             { id: 'name', numeric: false, disablePadding: false, label: 'Name' },
             { id: 'description', numeric: false, disablePadding: false, label: 'Description' },
-            { id: 'category', numeric: false, disablePadding: false, label: 'Category' },
-            { id: 'provider', numeric: false, disablePadding: false, label: 'Provider' },
+            { id: 'category', numeric: false, disablePadding: false, label: 'Category' }
         ],
         [ //Offers
             { id: 'id', numeric: false, disablePadding: false, label: 'ID' },

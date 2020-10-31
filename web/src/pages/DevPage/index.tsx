@@ -8,6 +8,7 @@ import FiltersIcon from '../../assets/images/icons/filtersIcon.png'
 
 import './styles.css';
 import CategoryForm from '../../components/CategoryForm/CategoryForm';
+import ProductForm from '../../components/ProductForm/ProductForm';
 
 function DevPage(props: any){
     const [pageHeader, setPageHeader] = useState((<PageHeader logged={false} typeUser="dev"/>))
@@ -175,7 +176,13 @@ function DevPage(props: any){
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={2}>
+                                {createSomething.active? 
+                                <div>
+                                    <ProductForm adminuser={props.location.state.username} adminpass={props.location.state.password}/>
+                                </div>
+                                :
                                 <SearchArea order='asc' orderBy='id' text={indexMenu===2? searchText:''} typeSearch={2} typeSearchName="product" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                }
                             </TabPanel>
 
                             <TabPanel value={indexMenu} index={3}>
