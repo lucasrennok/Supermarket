@@ -190,7 +190,7 @@ function DevPage(props: any){
                             </TabPanel>
                             
                             <TabPanel value={indexMenu} index={4}>
-                                <SearchArea order='asc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} typeSearchName="history" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
+                                <SearchArea order='desc' orderBy='id' text={indexMenu===4? searchText:''} typeSearch={4} typeSearchName="history" adminuser={props.location.state.username} adminpass={props.location.state.password}  filter={filterSelected}/>
                             </TabPanel>
                         </div>
                     </div>
