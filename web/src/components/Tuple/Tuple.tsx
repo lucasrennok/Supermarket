@@ -18,7 +18,7 @@ interface TuplePropTypes{
 
 const Tuple: React.FC<TuplePropTypes> = (props) => {
     const [allData, setAllData] = useState({})
-    const [redirectLoginPage, setRedirectLoginPage] = useState([<div></div>]);
+    const [redirectOutput, setRedirectOutput] = useState([<div key="clean"></div>]);
 
     function handleEditTuple(){
         let error = false;
@@ -37,8 +37,8 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
                         const data = response.data;
                         //Output Alert
                         if(data.error>0){
-                            setRedirectLoginPage([
-                                <div className="alertBox">
+                            setRedirectOutput([
+                                <div className="alertBox" key="error">
                                     <Alert className="alertBox" variant="outlined" severity="error" color="info">
                                         <AlertTitle><strong>Failed</strong></AlertTitle>        
                                         Something went wrong!
@@ -46,8 +46,8 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
                             </div>]);
                             error = true;
                         }else{
-                            setRedirectLoginPage([
-                                <div className="alertBox">
+                            setRedirectOutput([
+                                <div className="alertBox" key="success">
                                     <Alert className="alertBox" variant="outlined" severity="success" color="info">
                                         <AlertTitle><strong>Success</strong></AlertTitle>        
                                         Successfully changed!
@@ -72,20 +72,19 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
                     const data = response.data;
                     //output Alert
                     if(data.error>0){
-                        setRedirectLoginPage([
-                            <div className="alertBox">
+                        setRedirectOutput([
+                            <div className="alertBox" key="errorPK">
                                 <Alert className="alertBox" variant="outlined" severity="error" color="info">
                                     <AlertTitle><strong>Failed</strong></AlertTitle>        
                                     Something went wrong!
                                 </Alert>
                         </div>]);
-                        error = true;
                     }else{
                         if(props.adminuser === props.valuePK && props.type === 'user'){
-                            setRedirectLoginPage([<Redirect to="/dev" />]);
+                            setRedirectOutput([<Redirect to="/dev" key="redirect"/>]);
                         }else{
-                            setRedirectLoginPage([
-                                <div className="alertBox">
+                            setRedirectOutput([
+                                <div className="alertBox" key="successPK">
                                     <Alert className="alertBox" variant="outlined" severity="success" color="info">
                                         <AlertTitle><strong>Success</strong></AlertTitle>        
                                         Successfully changed!
@@ -107,7 +106,7 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
                 </div>)
             })}
             <Button id="confirmButton" onClick={()=>{handleEditTuple()}}><img src={EditIcon} alt="edit" width="15"/>Send New Data</Button>
-            {redirectLoginPage}
+            {redirectOutput}
         </div>
     );
 }

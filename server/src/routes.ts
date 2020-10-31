@@ -19,7 +19,7 @@ routes.get('/login', userController.login);
 routes.post('/createcategory', categoryController.create);
 routes.get('/getcategory', categoryController.getAllCategoriesData);
 routes.get('/getallcategory', categoryController.get);
-// routes.post('/altercategory', categoryController.alterCategory);
+routes.post('/altercategory', categoryController.alterCategory);
 routes.delete('/deletecategory', categoryController.deleteCategory);
 
 routes.get('/getuser', userController.getAllUsersData);

@@ -77,7 +77,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             }
             setDataRows(auxVector);
         });
-    },[sortColumn, typeSort, props.text]);
+    },[sortColumn, typeSort, props.text, showTuple[0]]);
 
     const tableHeaderNamesColumns = [
         [ //Users
