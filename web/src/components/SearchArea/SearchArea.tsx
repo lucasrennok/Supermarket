@@ -2,7 +2,6 @@ import { Button, createMuiTheme, Table, TableBody, TableCell, TableContainer, Ta
 import React, { useEffect, useState } from 'react';
 import api from "../../services/api";
 import DeleteIcon from '../../assets/images/icons/deleteIcon.png'
-import EditIcon from '../../assets/images/icons/editIcon.png'
 import MagnifierIcon from '../../assets/images/icons/magnifierIcon.png'
 
 import './styles.css'
