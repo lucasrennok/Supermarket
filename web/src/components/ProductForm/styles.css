@@ -1,0 +1,94 @@
+#productFormComp{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#productForm{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    width: 40rem;
+}
+
+button, label{
+    margin: 0.3rem;
+}
+
+.inputOutline{
+    border-radius: 1.3rem;
+    background-color: var(--color-input-background);
+    overflow: hidden;
+}
+
+.inputBox{
+    align-items: center;
+    justify-content: center;
+    margin: 1rem 0rem;
+}
+
+#telephoneInput{
+    transition-duration: 0.3s;
+    border-radius: 2rem;
+    border-style: none;
+}
+
+#telephoneInput:focus{
+    transition-duration: 0.3s;
+    box-shadow: 0px 1.8px var(--color-secondary-darker);
+    outline: 0;
+}
+
+#telephoneInput:hover:not(:focus){
+    transition-duration: 0.3s;
+    box-shadow: 0px 1.8px black;
+    outline: 0;
+}
+
+.buttonsBox{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.buttonsBox button{
+    background: var(--color-secondary);
+    color: var(--color-button-text);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    border-style: none;
+    outline: 0;
+    transition-duration: 0.5s;
+}
+
+.buttonsBox button:hover:not(:active){
+    transition-duration: 0.5s;
+    opacity: 80%;
+    background: var(--color-secondary-darker);
+}
+
+.buttonsBox button:active{
+    opacity: 50%;
+}
+
+.errorHelper{
+    padding: 0rem;
+    margin: 0rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#imageURL{
+    display: flex;
+    flex-direction: row;
+}
+
+#imageURL img{
+    max-width: 9rem;
+    max-height: 9rem;
+    padding: 1rem;
+}
