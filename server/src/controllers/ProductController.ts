@@ -4,34 +4,6 @@ import bcrypt from 'bcrypt';
 
 export default class ProductController{
 
-    async getProductPrivilegeUser(request: Request, response: Response){
-        const {user, password} = request.query;
-
-        //If something is wrong with the data
-        if(user===undefined || password===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const selectedProducts = await db('product')
-            .where('product.username', '=', user as string);
-
-        return response.status(201).json({"error": 0, "pk": "id","products": selectedProducts});
-    }
-
     async getAllProductsData(request: Request, response: Response){
         const {user, password, columnOrder, order, textSearch, filter, exact} = request.query;
 
@@ -54,10 +26,6 @@ export default class ProductController{
             return response.status(200).json({"error": 1});
         }
 
-        if(selectedUsers[0].type==='user'){
-            return response.status(200).json({"error": 2});
-        }
-
         let selectedAllProducts = {};
         //Access denied
         if(exact==='true'){
@@ -70,7 +38,6 @@ export default class ProductController{
                 .orWhere('product.name', 'like', '%'+textSearch+'%')
                 .orWhere('product.description', 'like', '%'+textSearch+'%')
                 .orWhere('product.category', 'like', '%'+textSearch+'%')
-                .orWhere('product.username', 'like', '%'+textSearch+'%')
                 .orderBy(columnOrder as string, order as string);
         }else{
             selectedAllProducts = await db('product')
@@ -157,14 +124,14 @@ export default class ProductController{
             return response.status(200).json({"error": 1});
         }
 
-        if(selectedUsers[0].type==='user'){
+        if(selectedUsers[0].type!=='admin' && selectedUsers[0].type!=='dev'){
             return response.status(200).json({"error": 2});
         }
 
         const selectedCategories = await db('category')
             .where('name', '=', category as string);
 
-        if(selectedCategories[0].length===0){
+        if(selectedCategories.length===0){
             return response.status(200).json({"error": 1});
         }
 
@@ -175,8 +142,7 @@ export default class ProductController{
                 name,
                 description,
                 image_url,
-                category,
-                username: user
+                category
             });
 
             await trx('history').insert({

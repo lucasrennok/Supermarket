@@ -15,13 +15,6 @@ export async function up(knex: Knex){
             .inTable('category')
             .onUpdate('CASCADE')
             .onDelete('CASCADE');
-
-        table.string('username')
-            .notNullable()
-            .references('username')
-            .inTable('user')
-            .onUpdate('CASCADE')
-            .onDelete('CASCADE');
     });
 }
 
