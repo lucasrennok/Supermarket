@@ -5,6 +5,7 @@ import EditIcon from '../../assets/images/icons/editIcon.png'
 
 import './styles.css'
 import { Redirect } from "react-router-dom";
+import { Alert, AlertTitle } from "@material-ui/lab";
 
 interface TuplePropTypes{
     arrayThings?: [{"label": string, "data": any, "disabled": boolean, "image": boolean}],
@@ -20,39 +21,80 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
     const [redirectLoginPage, setRedirectLoginPage] = useState([<div></div>]);
 
     function handleEditTuple(){
+        let error = false;
         Object.keys(allData).forEach(async (key: string) => {
+            if(error===false){
+                //@ts-ignore
+                let dataOfKey = allData[key]
+                if(props.PKTable !== key){
+                    await api.post('alter'+props.type, {
+                        valuePk: props.valuePK,
+                        change: key,
+                        valueChange: dataOfKey,
+                        user: props.adminuser,
+                        pass: props.adminpass
+                    }).then(response => {
+                        const data = response.data;
+                        //Output Alert
+                        if(data.error>0){
+                            setRedirectLoginPage([
+                                <div className="alertBox">
+                                    <Alert className="alertBox" variant="outlined" severity="error" color="info">
+                                        <AlertTitle><strong>Failed</strong></AlertTitle>        
+                                        Something went wrong!
+                                    </Alert>
+                            </div>]);
+                            error = true;
+                        }else{
+                            setRedirectLoginPage([
+                                <div className="alertBox">
+                                    <Alert className="alertBox" variant="outlined" severity="success" color="info">
+                                        <AlertTitle><strong>Success</strong></AlertTitle>        
+                                        Successfully changed!
+                                    </Alert>
+                            </div>]);
+                        }
+                    })
+                }
+            }
+        })
+        if(error===false){
             //@ts-ignore
-            let dataOfKey = allData[key]
-            if(props.PKTable !== key){
-                await api.post('alter'+props.type, {
+            let dataOfKey = allData[props.PKTable]
+            if(dataOfKey!==undefined){
+                api.post('alter'+props.type, {
                     valuePk: props.valuePK,
-                    change: key,
+                    change: props.PKTable,
                     valueChange: dataOfKey,
                     user: props.adminuser,
                     pass: props.adminpass
                 }).then(response => {
                     const data = response.data;
-
                     //output Alert
+                    if(data.error>0){
+                        setRedirectLoginPage([
+                            <div className="alertBox">
+                                <Alert className="alertBox" variant="outlined" severity="error" color="info">
+                                    <AlertTitle><strong>Failed</strong></AlertTitle>        
+                                    Something went wrong!
+                                </Alert>
+                        </div>]);
+                        error = true;
+                    }else{
+                        if(props.adminuser === props.valuePK && props.type === 'user'){
+                            setRedirectLoginPage([<Redirect to="/dev" />]);
+                        }else{
+                            setRedirectLoginPage([
+                                <div className="alertBox">
+                                    <Alert className="alertBox" variant="outlined" severity="success" color="info">
+                                        <AlertTitle><strong>Success</strong></AlertTitle>        
+                                        Successfully changed!
+                                    </Alert>
+                            </div>]);
+                        }
+                    }
                 })
             }
-        })
-        //@ts-ignore
-        let dataOfKey = allData[props.PKTable]
-        if(dataOfKey!==undefined){
-            api.post('alter'+props.type, {
-                valuePk: props.valuePK,
-                change: props.PKTable,
-                valueChange: dataOfKey,
-                user: props.adminuser,
-                pass: props.adminpass
-            }).then(response => {
-                const data = response.data;
-                //output Alert
-                if(props.adminuser === props.valuePK){
-                    setRedirectLoginPage([<Redirect to="/dev" />]);
-                }
-            })
         }
     }
 
