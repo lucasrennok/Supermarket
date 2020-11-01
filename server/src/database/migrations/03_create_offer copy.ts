@@ -16,7 +16,12 @@ export async function up(knex: Knex){
 
         table.enu('quantity_type', ['kg', 'un', 'g']).notNullable();
 
-        table.string('provider').notNullable();
+        table.string('provider')
+            .notNullable()
+            .references('username')
+            .inTable('user')
+            .onUpdate('CASCADE')
+            .onDelete('CASCADE');
 
         table.string('status').notNullable();
     });
