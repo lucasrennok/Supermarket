@@ -23,6 +23,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
     const [typeSort, setTypeSort] = useState(props.order)
     const [dataRows, setDataRows] = useState([<TableRow key="rowCleaned"></TableRow>])
     const [showTuple, setShowTuple] = useState([false,<div>Before</div>])
+    const [deleted, setDeleted] = useState(false)
     
     const themeFont = createMuiTheme({
         typography: {
@@ -77,7 +78,7 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
             }
             setDataRows(auxVector);
         });
-    },[sortColumn, typeSort, props.text, showTuple[0]]);
+    },[sortColumn, typeSort, props.text, showTuple[0], deleted]);
 
     const tableHeaderNamesColumns = [
         [ //Users
@@ -116,6 +117,9 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
 
     function handleDeleteThis(valuePKToDel: string){
         api.delete('/delete'+props.typeSearchName+'?user='+encodeURIComponent(props.adminuser)+'&password='+encodeURIComponent(props.adminpass)+'&pktodel='+encodeURIComponent(valuePKToDel))
+        .then(() => {
+            setDeleted(!deleted)
+        })
     }
 
     function handleShowThis(valuePKToShow: string, PKTable: string){
