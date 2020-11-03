@@ -21,3 +21,62 @@
     margin: 4rem;
     border-radius: 2rem;
 }
+
+.boxSuccess{
+    background-color: var(--color-background);
+    border-radius: 0 0 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    margin-bottom: 3rem;
+}
+
+.searchBoxAdmin{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    width: 70rem;
+}
+
+.searchBoxAdmin img{
+    margin-left: 1rem;
+    margin-right: 0.5rem;
+}
+
+.searchBoxAdmin button{
+    background: var(--color-secondary);
+    color: var(--color-button-text);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    border-style: none;
+    outline: 0;
+    transition-duration: 0.5s;
+}
+
+.searchBoxAdmin button:hover:not(:active){
+    transition-duration: 0.5s;
+    opacity: 80%;
+    background: var(--color-secondary-darker);
+}
+
+.searchBoxAdmin button:active{
+    opacity: 50%;
+}
+
+#userTypeOptions{
+    display: flex;
+    flex-direction: row;
+}
+
+#searchButton{
+    margin-left: 3rem;
+}
+
+#createButton{
+    margin-left: 3rem;
+}
