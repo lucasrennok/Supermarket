@@ -83,6 +83,10 @@ export default class ProductController{
             await db('product')
                 .where('id', '=', pktodel as string)
                 .del();
+
+            await db('offer')
+                .where('product_id', '=', pktodel as string)
+                .del();
         }else{
             return response.status(200).json({"error": 2});
         }
@@ -159,5 +163,77 @@ export default class ProductController{
             return response.status(200).json({"error": 1})
         }
     }
+    
+    async alterProduct(request: Request, response: Response){
+        const {
+            valuePk,
+            change,
+            valueChange,
+            user,
+            pass
+        } = request.body;
 
+        //If something is wrong with the data
+        if(valuePk===undefined || change===undefined || valueChange===undefined || user===undefined || pass===undefined){
+            return response.status(400).send();
+        }
+
+        const selectedUsers = await db('user')
+            .where('username', '=', user as string);
+
+        let db_password = ''
+        //Pick hash password
+        if(selectedUsers.length!==0){
+            db_password = selectedUsers[0].password
+        }
+
+        //Nothing returned or password is wrong
+        if(selectedUsers.length===0 || !bcrypt.compareSync(pass, db_password)){
+            return response.status(200).json({"error": 1});
+        }
+
+        //Access denied
+        if(selectedUsers[0].type === 'user'){
+            return response.status(200).json({"error": 2});
+        }
+
+        if(change==='category'){
+            const categoryExist = await db('category')
+                .where('name', '=', valueChange as string);
+
+            if(categoryExist.length===0){
+                return response.status(200).json({"error": 1});
+            }
+        }
+
+        let trx = await db.transaction();
+
+        try{
+            //alter column set
+            await trx('product')
+                .where('id', '=', valuePk as string)
+                .update({[change]: valueChange});
+
+            if(change==='id'){
+                await trx('offer')
+                    .where('product_id', '=', valuePk as string)
+                    .update({'product_id': valueChange});
+            }
+
+            await trx('history').insert({
+                username: user,
+                action: 'CHANGE CATEGORY/'+change+' TO '+valueChange
+            })
+
+            await trx.commit();
+
+            return response.status(201).json({"error": 0});
+        }catch(err){
+            await trx.rollback();
+    
+            return response.status(200).json({
+                "error": 1
+            })
+        }
+    }
 }

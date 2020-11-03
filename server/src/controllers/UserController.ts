@@ -194,10 +194,18 @@ export default class UserController{
             await db('user')
                 .where('username', '=', pktodel as string)
                 .del();
+
+            await db('offer')
+                .where('provider', '=', pktodel as string)
+                .del();
         }else if(selectedUsers[0].type === 'dev'){
             //remove
             await db('user')
                 .where('username', '=', pktodel as string)
+                .del();
+
+            await db('offer')
+                .where('provider', '=', pktodel as string)
                 .del();
         }else{
             return response.status(200).json({"error": 2});
@@ -348,6 +356,12 @@ export default class UserController{
             await trx('user')
                 .where('username', '=', valuePk as string)
                 .update({[change]: valueChange});
+
+            if(change==='username'){
+                await trx('offer')
+                    .where('provider', '=', valuePk as string)
+                    .update({'provider': valueChange});
+            }
 
             await trx('history').insert({
                 username: user,

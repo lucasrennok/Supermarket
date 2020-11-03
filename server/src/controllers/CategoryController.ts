@@ -71,6 +71,22 @@ export default class CategoryController{
         //Access denied
         if(selectedUsers[0].type === 'admin' || selectedUsers[0].type === 'dev'){
             //remove
+            const productsWithCategories = await db('product')
+                .where('category', '=', pktodel as string);
+            
+            //del all offers that use the product
+            console.log(productsWithCategories)
+            
+            productsWithCategories.forEach(async product => {
+                await db('offer')
+                    .where('product_id', '=', product.id)
+                    .del();
+            })
+
+            await db('product')
+                .where('category', '=', pktodel as string)
+                .del();
+
             await db('category')
                 .where('name', '=', pktodel as string)
                 .del();
@@ -181,6 +197,12 @@ export default class CategoryController{
             await trx('category')
                 .where('name', '=', valuePk as string)
                 .update({[change]: valueChange});
+
+            if(change==='name'){
+                await trx('product')
+                    .where('category', '=', valuePk as string)
+                    .update({'category': valueChange});
+            }
 
             await trx('history').insert({
                 username: user,
