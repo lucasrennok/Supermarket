@@ -222,7 +222,7 @@ export default class ProductController{
 
             await trx('history').insert({
                 username: user,
-                action: 'CHANGE CATEGORY/'+change+' TO '+valueChange
+                action: 'CHANGE PRODUCT/'+change+' TO '+valueChange
             })
 
             await trx.commit();
