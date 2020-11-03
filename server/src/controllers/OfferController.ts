@@ -184,4 +184,77 @@ export default class OfferController{
         }
     }
 
+    async alterOffer(request: Request, response: Response){
+        const {
+            valuePk,
+            change,
+            valueChange,
+            user,
+            pass
+        } = request.body;
+
+        //If something is wrong with the data
+        if(valuePk===undefined || change===undefined || valueChange===undefined || user===undefined || pass===undefined){
+            return response.status(400).send();
+        }
+
+        const selectedUsers = await db('user')
+            .where('username', '=', user as string);
+
+        let db_password = ''
+        //Pick hash password
+        if(selectedUsers.length!==0){
+            db_password = selectedUsers[0].password
+        }
+
+        //Nothing returned or password is wrong
+        if(selectedUsers.length===0 || !bcrypt.compareSync(pass, db_password)){
+            return response.status(200).json({"error": 1});
+        }
+
+        //Access denied
+        if(selectedUsers[0].type === 'user'){
+            return response.status(200).json({"error": 2});
+        }
+
+        if(change==='product_id'){
+            const productExist = await db('product')
+                .where('id', '=', valueChange as number);
+
+            if(productExist.length===0){
+                return response.status(200).json({"error": 1});
+            }
+        }else if(change==='provider'){
+            const userExist = await db('user')
+                .where('username', '=', valueChange as string);
+
+            if(userExist.length===0){
+                return response.status(200).json({"error": 1});
+            }
+        }
+
+        let trx = await db.transaction();
+
+        try{
+            //alter column set
+            await trx('offer')
+                .where('id', '=', valuePk as string)
+                .update({[change]: valueChange});
+
+            await trx('history').insert({
+                username: user,
+                action: 'CHANGE OFFER/'+change+' TO '+valueChange
+            })
+
+            await trx.commit();
+
+            return response.status(201).json({"error": 0});
+        }catch(err){
+            await trx.rollback();
+    
+            return response.status(200).json({
+                "error": 1
+            })
+        }
+    }
 }

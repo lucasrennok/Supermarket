@@ -28,13 +28,13 @@ routes.delete('/deleteuser', userController.deleteUser);
 
 routes.get('/getproduct', productController.getAllProductsData);
 routes.post('/createproduct', productController.create);
-// routes.post('/alterproduct', productController.alterProduct);
+routes.post('/alterproduct', productController.alterProduct);
 routes.delete('/deleteproduct', productController.deleteProduct);
 
 routes.get('/getoffer', offerController.getAllOffersData);
-routes.get('/getmyoffer', offerController.getOfferPrivilegeUser);
+// routes.get('/getmyoffer', offerController.getOfferPrivilegeUser);
 routes.post('/createoffer', offerController.create);
-// routes.post('/alteroffer', productController.alterOffer);
+routes.post('/alteroffer', offerController.alterOffer);
 routes.delete('/deleteoffer', offerController.deleteOffer);
 
 routes.get('/gethistory', historyController.getHistory);
