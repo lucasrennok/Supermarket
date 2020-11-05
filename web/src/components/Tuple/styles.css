@@ -24,3 +24,10 @@
 #confirmButton img{
     margin: 0rem 1rem 0rem 0rem;
 }
+
+.inputBox img{
+    max-width: 9rem;
+    max-height: 9rem;
+    padding: 1rem;
+    border-radius: 50rem;
+}

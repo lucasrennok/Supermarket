@@ -51,13 +51,13 @@ function Login(type: string){
                 <fieldset className="loginForm">
                     <legend>{type.toUpperCase()}</legend>
 
-                    <div className="inputBox">
-                        <TextField required className="inputOutline" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
+                    <div className="inputBoxLogin">
+                        <TextField required className="inputOutlineLogin" label="Username" variant="standard" onChange={(e)=>setUsername(e.target.value)} />
                         {usernameError}
                     </div>
 
-                    <div className="inputBox">
-                        <TextField required type="password"  className="inputOutline" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
+                    <div className="inputBoxLogin">
+                        <TextField required type="password"  className="inputOutlineLogin" label="Password" variant="standard" onChange={(e)=>setPassword(e.target.value)}/>
                         {passwordError}
                     </div>
 

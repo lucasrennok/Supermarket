@@ -23,6 +23,17 @@ input, button{
     margin: 0.3rem;
 }
 
+.inputOutlineLogin{
+    border-radius: 1.3rem;
+    background-color: var(--color-input-background);
+    overflow: hidden;
+    width: 100%;
+}
+
+.inputBoxLogin{
+    margin: 1rem 0rem;
+}
+
 .inputOutline{
     border-radius: 1.3rem;
     background-color: var(--color-input-background);

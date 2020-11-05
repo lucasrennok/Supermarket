@@ -137,7 +137,11 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                     array = [{"label": "label", "data": "data", "disabled": false, "image": false}]
                     array.pop()
                     Object.keys(jsonData).forEach(key => {
-                        array.push({"label": key, "data": jsonData[key], "disabled": false, "image": false})
+                        if(key!=='image_url'){
+                            array.push({"label": key, "data": jsonData[key], "disabled": false, "image": false})
+                        }else{
+                            array.push({"label": key, "data": jsonData[key], "disabled": false, "image": true})
+                        }
                     })
                     if(array.length>0){
                         setShowTuple([true, <Tuple arrayThings={array} type={props.typeSearchName} PKTable={PKTable} valuePK={valuePKToShow} adminuser={props.adminuser} adminpass={props.adminpass}>After</Tuple>])
