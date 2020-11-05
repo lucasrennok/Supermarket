@@ -75,8 +75,6 @@ export default class CategoryController{
                 .where('category', '=', pktodel as string);
             
             //del all offers that use the product
-            console.log(productsWithCategories)
-            
             productsWithCategories.forEach(async product => {
                 await db('offer')
                     .where('product_id', '=', product.id)

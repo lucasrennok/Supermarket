@@ -150,8 +150,7 @@ export default class OfferController{
         }
 
         const selectedProducts = await db('product')
-            .where('id', '=', productId as string)
-            .where('username', '=', user as string);
+            .where('id', '=', productId as string);
 
         if(selectedProducts[0].length===0){
             return response.status(200).json({"error": 1});
