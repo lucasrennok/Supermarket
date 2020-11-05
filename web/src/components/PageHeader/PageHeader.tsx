@@ -7,6 +7,7 @@ interface PageHeaderProps{
     typeUser: string;
     username?: string;
     password?: string;
+    imageIcon?: string;
 }
 
 const PageHeader: React.FC<PageHeaderProps> = (props) => {
@@ -16,7 +17,10 @@ const PageHeader: React.FC<PageHeaderProps> = (props) => {
             
             <div className="buttonsBox">
             {props.logged?
-                <button type="button" id="loginButton">{props.username}</button>
+                <button type="button" id="loginButton">
+                    {props.username}
+                    <img src={props.imageIcon} alt="userIcon" />    
+                </button>
                 :
                 <Link to={"/"+props.typeUser}>
                     <button type="button" id="loginButton">Login</button>

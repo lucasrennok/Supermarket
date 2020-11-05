@@ -81,6 +81,8 @@ export default class UserController{
             return response.status(200).json({"error": 2});
         }
 
+        selectedUsers[0].password = undefined;
+
         return response.status(201).json({"error": 0, "pk": "username","user": selectedUsers[0]});
     }
 

@@ -26,6 +26,18 @@
 
 #loginButton{
     margin-left: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+#loginButton img{
+    max-width: 4rem;
+    max-height: 4rem;
+    padding: 0.2rem;
+    border-radius: 4rem;
 }
 
 .buttonsBox button:hover:not(:active){
