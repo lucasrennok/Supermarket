@@ -21,6 +21,7 @@ function AdminPage(props: any){
         typeUser: 'user',
         active: false
     });
+    const [updateProfileImage, setUpdateProfileImage] = useState(false)
 
     const [filters, setFilters] = useState([<MenuItem value="all">All</MenuItem>])
     const [filterSelected, setFilterSelected] = useState('all')
@@ -83,12 +84,19 @@ function AdminPage(props: any){
     useEffect(()=>{
         if(props.location.state!==undefined){
             if(props.location.state.username!==undefined && props.location.state.password!==undefined){
-                setPageHeader((<PageHeader logged={true} typeUser="admin" username={props.location.state.username} password={props.location.state.password} imageIcon={props.location.state.imageIcon}/>));
+                setPageHeader((<PageHeader logged={true} typeUser="admin" username={props.location.state.username} password={props.location.state.password} update={updateProfileImage}/>));
             }
         }
     },[props.location.state])
 
     useEffect(()=>{
+        setUpdateProfileImage(!updateProfileImage);
+        if(props.location.state!==undefined){
+            if(props.location.state.username!==undefined && props.location.state.password!==undefined){
+                setPageHeader((<PageHeader logged={true} typeUser="admin" username={props.location.state.username} password={props.location.state.password} update={updateProfileImage}/>));
+            }
+        }
+        
         setFilterSelected('all');
         setFilters(constFilters[indexMenu])
     },[indexMenu]);

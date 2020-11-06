@@ -24,7 +24,7 @@ export default class UserController{
                     "password": "admin123",
                     "phone": "",
                     "type": "dev",
-                    "image_url": ""
+                    "image_url": "https://www.iconfinder.com/data/icons/small-n-flat/24/user-alt-512.png"
                 };
         
                 const salt = bcrypt.genSaltSync(10);

@@ -131,7 +131,6 @@ const SearchArea: React.FC<SearchAreaPropTypes> = (props) => {
                     alert("This no more exists at the database.")
                 }else{
                     // Abrir a consulta
-                    console.log('certo', data[props.typeSearchName])
                     let array: [{"label": string, "data": any, "disabled": boolean, "image": boolean}]
                     const jsonData = data[props.typeSearchName][0]
                     array = [{"label": "label", "data": "data", "disabled": false, "image": false}]

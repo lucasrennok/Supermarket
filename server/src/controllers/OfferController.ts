@@ -242,7 +242,7 @@ export default class OfferController{
 
             await trx('history').insert({
                 username: user,
-                action: 'CHANGE OFFER/'+change+' TO '+valueChange
+                action: 'CHANGE OFFER='+valuePk+'/'+change+' TO '+valueChange
             })
 
             await trx.commit();

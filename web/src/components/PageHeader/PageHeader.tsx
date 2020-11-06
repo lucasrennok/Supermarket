@@ -1,16 +1,31 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './styles.css'
+import api from '../../services/api';
 
 interface PageHeaderProps{
     logged: boolean;
     typeUser: string;
     username?: string;
     password?: string;
-    imageIcon?: string;
+    update?: boolean;
 }
 
 const PageHeader: React.FC<PageHeaderProps> = (props) => {
+    const [imageUrl, setImageUrl] = useState('https://www.iconfinder.com/data/icons/small-n-flat/24/user-alt-512.png');
+
+    useEffect(()=>{
+        if(props.username!==undefined && props.password!==undefined){
+            api.get('/login?user='+encodeURIComponent(props.username)+'&password='+encodeURIComponent(props.password)+'&type='+props.typeUser).then(response => {
+                const dataUser = response.data;
+                
+                if(dataUser.error===0){
+                    setImageUrl(dataUser['user'].image_url)
+                }
+            })
+        }
+    },[props.username, props.password, props.update])
+
     return(
         <header className="header">
             <h1>Organic Marketplace</h1>
@@ -19,7 +34,7 @@ const PageHeader: React.FC<PageHeaderProps> = (props) => {
             {props.logged?
                 <button type="button" id="loginButton">
                     {props.username}
-                    <img src={props.imageIcon} alt="userIcon" />    
+                    <img src={imageUrl} alt="userIcon" />    
                 </button>
                 :
                 <Link to={"/"+props.typeUser}>

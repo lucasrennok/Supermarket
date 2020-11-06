@@ -9,7 +9,6 @@ import './styles.css';
 function Login(type: string){
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [imageUrl, setImageUrl] = useState('');
     const [loginError, setLoginError] = useState(undefined);
     
     const [usernameError, setUsernameError] = useState(<FormHelperText className="errorHelper" error></FormHelperText>);
@@ -41,7 +40,6 @@ function Login(type: string){
             api.get('/login?user='+encodeURIComponent(username)+'&password='+encodeURIComponent(password)+'&type='+type).then(response => {
                 const dataUser = response.data;
                 
-                setImageUrl(dataUser['user'].image_url)
                 setLoginError(dataUser.error);
             })
         }
@@ -101,7 +99,7 @@ function Login(type: string){
                                     <AlertTitle><strong>Success</strong></AlertTitle>
                                     Logged!
                                 </Alert>
-                                <Redirect to={{pathname: "/"+type+"page", state:{"username": username, "password": password, "imageIcon": imageUrl}}} />
+                                <Redirect to={{pathname: "/"+type+"page", state:{"username": username, "password": password}}} />
                             </div>
                 }
             </ThemeProvider>

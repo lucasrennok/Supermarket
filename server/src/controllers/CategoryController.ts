@@ -202,10 +202,17 @@ export default class CategoryController{
                     .update({'category': valueChange});
             }
 
-            await trx('history').insert({
-                username: user,
-                action: 'CHANGE CATEGORY/'+change+' TO '+valueChange
-            })
+            if(change!=='description'){
+                await trx('history').insert({
+                    username: user,
+                    action: 'CHANGE CATEGORY='+valuePk+'/'+change+' TO '+valueChange
+                })
+            }else{
+                await trx('history').insert({
+                    username: user,
+                    action: 'CHANGE CATEGORY='+valuePk+'/'+change
+                })
+            }
 
             await trx.commit();
 

@@ -220,10 +220,17 @@ export default class ProductController{
                     .update({'product_id': valueChange});
             }
 
-            await trx('history').insert({
-                username: user,
-                action: 'CHANGE PRODUCT/'+change+' TO '+valueChange
-            })
+            if(change!=='image_url' && change!=='description'){
+                await trx('history').insert({
+                    username: user,
+                    action: 'CHANGE PRODUCT='+valuePk+'/'+change+' TO '+valueChange
+                })
+            }else{
+                await trx('history').insert({
+                    username: user,
+                    action: 'CHANGE PRODUCT='+valuePk+'/'+change
+                })
+            }
 
             await trx.commit();
 
