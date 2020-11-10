@@ -32,10 +32,12 @@ const PageHeader: React.FC<PageHeaderProps> = (props) => {
             
             <div className="buttonsBox">
             {props.logged?
-                <button type="button" id="loginButton">
-                    {props.username}
-                    <img src={imageUrl} alt="userIcon" />    
-                </button>
+                <Link to={{pathname: "/edituser", state:{"username": props.username, "password": props.password, "type": props.typeUser, "lastpage": "/"+props.typeUser+"page"}}}>
+                    <button type="button" id="loginSuccessButton">
+                        {props.username}
+                        <img src={imageUrl} alt="userIcon" />    
+                    </button>
+                </Link>
                 :
                 <Link to={"/"+props.typeUser}>
                     <button type="button" id="loginButton">Login</button>
