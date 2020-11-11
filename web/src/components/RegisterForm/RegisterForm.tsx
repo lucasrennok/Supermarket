@@ -105,6 +105,7 @@ const RegisterForm: React.FC<RegisterProps> = (props) => {
                 adminpass: props.adminpass
             }).then(response => {
                 const data = response.data;
+                
                 if(data.error===1){
                     if(data.email===1){
                         setEmailError(<FormHelperText className="errorHelper" error><strong>ERROR:</strong>~ E-mail already used.</FormHelperText>)

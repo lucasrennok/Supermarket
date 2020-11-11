@@ -154,6 +154,11 @@ export default class UserController{
                     .where('user.'+filter, 'like', '%'+textSearch+'%')
                     .orderBy(columnOrder as string, order as string);
             }
+        }else if(selectedUsers[0].username===user){
+            selectedAllUsers = await db('user')
+                .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
+                .where('user.username', '=', textSearch as string);
+            return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
         }else{
             return response.status(200).json({"error": 2});
         }
@@ -281,7 +286,7 @@ export default class UserController{
             });
 
             await trx('history').insert({
-                username: adminuser,
+                username: adminuser? adminuser : '_',
                 action: 'ADD USER '+username
             })
 
@@ -355,9 +360,29 @@ export default class UserController{
 
         try{
             //alter column set
-            await trx('user')
-                .where('username', '=', valuePk as string)
-                .update({[change]: valueChange});
+            if(change!=='password'){
+                await trx('user')
+                    .where('username', '=', valuePk as string)
+                    .update({[change]: valueChange});
+
+                await trx('history').insert({
+                    username: user,
+                    action: 'CHANGE USER/'+change+' TO '+valueChange
+                })
+            }else{
+                const salt = bcrypt.genSaltSync(10);
+                const hash = bcrypt.hashSync(valueChange, salt);
+
+                await trx('user')
+                    .where('username', '=', valuePk as string)
+                    .update({[change]: hash});
+                
+                    
+                await trx('history').insert({
+                    username: user,
+                    action: 'CHANGE USER/password'
+                })
+            }
 
             if(change==='username'){
                 await trx('offer')
@@ -365,10 +390,6 @@ export default class UserController{
                     .update({'provider': valueChange});
             }
 
-            await trx('history').insert({
-                username: user,
-                action: 'CHANGE USER/'+change+' TO '+valueChange
-            })
 
             await trx.commit();
 

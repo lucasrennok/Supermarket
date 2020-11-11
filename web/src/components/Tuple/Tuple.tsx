@@ -81,7 +81,7 @@ const Tuple: React.FC<TuplePropTypes> = (props) => {
                         </div>]);
                     }else{
                         if(props.adminuser === props.valuePK && props.type === 'user'){
-                            setRedirectOutput([<Redirect to="/dev" key="redirect"/>]);
+                            setRedirectOutput([<Redirect to="/user" key="redirect"/>]);
                         }else{
                             setRedirectOutput([
                                 <div className="alertBox" key="successPK">
