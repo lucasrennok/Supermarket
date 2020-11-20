@@ -46,8 +46,8 @@ class Product extends Model implements HasMedia
     public static $rules = [
         'name' => 'required',
         'price' => 'required',
-        'stock' => 'required',
-        'photo' => 'required',
+        'stock' => 'required'
+        // 'photo' => 'required',
     ];
 
     /**

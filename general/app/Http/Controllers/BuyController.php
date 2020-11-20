@@ -7,6 +7,7 @@ use App\Http\Requests;
 use App\Http\Requests\CreateBuyRequest;
 use App\Http\Requests\UpdateBuyRequest;
 use App\Repositories\BuyRepository;
+use App\Repositories\CartRepository;
 use App\Models\BuyProduct;
 use App\Models\Product;
 use App\Models\Cart;
@@ -19,10 +20,13 @@ class BuyController extends AppBaseController
 {
     /** @var  BuyRepository */
     private $buyRepository;
+    private $cartRepository;
 
-    public function __construct(BuyRepository $buyRepo)
+
+    public function __construct(BuyRepository $buyRepo, CartRepository $cartRepo)
     {
         $this->buyRepository = $buyRepo;
+        $this->cartRepository = $cartRepo;
     }
 
     /**
@@ -66,9 +70,11 @@ class BuyController extends AppBaseController
             $buy_product_input["product_quantity"] = $quantity;
             $buy_product_input["product_price"] = $product_model->price;
             BuyProduct::create($buy_product_input);
-            $product_model->stock -= $buy_product_input["product_quantity"];
+            // $product_model->stock -= $buy_product_input["product_quantity"];
             $product_model->save();
         }
+        $this->destroy($buyInput["user_id"]);
+
         return response()->json([
             "buy" => true
         ], 200);
@@ -100,5 +106,31 @@ class BuyController extends AppBaseController
         $buy->is_delivered = true;
         $buy->save();
         return redirect(route('buys.delivered'));
+    }
+
+    /**
+     * Remove the specified Cart.
+     *
+     * @param  int $id_user
+     *
+     * @return Response
+     */
+    public function destroy($id_user)
+    {
+        $cart = Cart::where('user_id', $id_user)->first();
+
+        if (empty($cart)) {
+            Flash::error('Carrinho não encontrado');
+
+            return redirect(route('store.index'));
+        }
+        $cart_id = $cart->id;
+        $cart_rmv = $this->cartRepository->find($cart_id);
+
+        $this->cartRepository->delete($cart_id);
+
+        Flash::success('Produto deletado com sucesso.');
+
+        return redirect(route('store.index'));
     }
 }

@@ -79,6 +79,7 @@
   </div>
 
   <div class="container">
+  @include('flash::message')
     <div class="row">
         @foreach($products as $product)
             <div class="col-lg-3 col-md-4 col-sm-6 col-6 mb-4">

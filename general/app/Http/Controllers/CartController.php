@@ -87,4 +87,30 @@ class CartController extends AppBaseController
         }
 
     }
+
+    /**
+     * Remove the specified Cart.
+     *
+     * @param  int $id_user
+     *
+     * @return Response
+     */
+    public function destroy($id_user)
+    {
+        $cart = Cart::where('user_id', $id_user)->first();
+
+        if (empty($cart)) {
+            Flash::error('Carrinho não encontrado');
+
+            return redirect(route('store.index'));
+        }
+        $cart_id = $cart->id;
+        $cart_rmv = $this->cartRepository->find($cart_id);
+
+        $this->cartRepository->delete($cart_id);
+
+        Flash::success('Produto deletado com sucesso.');
+
+        return redirect(route('store.index'));
+    }
 }

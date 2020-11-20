@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Cart;
 use App\User;
 use Auth;
+use Flash;
 
 class HomeController extends Controller
 {
@@ -50,6 +51,13 @@ class HomeController extends Controller
         $user_id = request()->user_id;
         $cart = Cart::where('user_id', $user_id)->first();
         $products = [];
+
+        if($cart==null){
+            Flash::success('Carrinho vazio.');
+
+            return redirect(route('store.index'));
+        }
+
         foreach($cart->products as $product => $quantity){
             $product_model = Product::find($product);
             $product_array =
