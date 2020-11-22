@@ -9,3 +9,7 @@
 <li class="{{ Request::is('products*') ? 'active' : '' }}">
     <a href="{{ route('products.index') }}"><i class="fa fa-edit"></i><span>Produtos</span></a>
 </li>
+
+<li class="{{ Request::is('report*') ? 'active' : '' }}">
+    <a href="{{ route('report.index') }}"><i class="fa fa-edit"></i><span>Relatório de Receitas</span></a>
+</li>

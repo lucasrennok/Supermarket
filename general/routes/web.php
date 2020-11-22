@@ -50,4 +50,11 @@ Route::group(["middleware" => ["auth", "super"]], function () {
         Route::delete("/{product_id}", ["as"=>"products.destroy", "uses"=>"ProductController@destroy"]);
         Route::get("/{product_id}/edit", ["as"=>"products.edit", "uses"=>"ProductController@edit"]);
     });
+
+    Route::group(["prefix" => "report"], function () {
+        Route::get("/", ["as"=>"report.index", "uses"=>"BuyController@report"]);
+        
+    });
 });
+
+Route::get('report/generate/{initialDate}/{finalDate}', ["as"=>"report.generate", "uses"=>"BuyController@generateReport"]);

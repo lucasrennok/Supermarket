@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\DataTables\BuyDataTable;
+use App\DataTables\ReportDataTable;
 use App\Http\Requests;
 use App\Http\Requests\CreateBuyRequest;
 use App\Http\Requests\UpdateBuyRequest;
@@ -15,9 +16,9 @@ use Flash;
 use App\Http\Controllers\AppBaseController;
 use Carbon\Carbon;
 use Response;
+use Illuminate\Support\Facades\DB;
 
-class BuyController extends AppBaseController
-{
+class BuyController extends AppBaseController{
     /** @var  BuyRepository */
     private $buyRepository;
     private $cartRepository;
@@ -40,6 +41,15 @@ class BuyController extends AppBaseController
         return $buyDataTable->render('buys.index');
     }
 
+    public function report(ReportDataTable $ReportDataTable){
+        return $ReportDataTable->render('buys.report');
+    }
+
+    public function generateReport($initalDate, $finalDate){
+        $buy = DB::table('buys')->where('is_delivered', '=', 1)->where('date', '>=', $initalDate)->where('date', '<=', $finalDate)->get();
+        return response()->json($buy);
+    }
+
     /**
      * Store a newly created Buy in storage.
      *
@@ -59,7 +69,7 @@ class BuyController extends AppBaseController
             $price = $product_model->price * $quantity;
             $buyInput["total_value"] += $price;
         }
-        $buyInput["date"] = Carbon::now();
+        $buyInput["date"] = Carbon::now('America/Sao_Paulo');
 
         $buy = $this->buyRepository->create($buyInput);
 
