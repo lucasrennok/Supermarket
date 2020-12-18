@@ -22,7 +22,7 @@
     border-radius: 2rem;
 }
 
-.boxSuccess{
+#boxSuccess{
     background-color: var(--color-background);
     border-radius: 0 0 2rem 2rem;
     display: flex;
@@ -40,7 +40,7 @@
     justify-content: center;
     margin: 0;
     padding: 0;
-    width: 70rem;
+    width: 90%;
 }
 
 .searchBoxAdmin img{

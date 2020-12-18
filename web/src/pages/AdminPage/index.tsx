@@ -126,7 +126,7 @@ function AdminPage(props: any){
                             </Tabs>
                         </AppBar>
 
-                        <div className="boxSuccess">
+                        <div id="boxSuccess">
                             <div className="searchBoxAdmin">
                                     {createSomething.active? 
                                     <p></p>

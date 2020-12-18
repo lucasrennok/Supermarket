@@ -1,17 +1,17 @@
+#tupleComp{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
 .inputBox{
     display: flex;
     flex-direction: row;
 }
 
 .editInputs{
-    width: 50rem;
-}
-
-#tupleComp{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    width: 100%;
 }
 
 #confirmButton{

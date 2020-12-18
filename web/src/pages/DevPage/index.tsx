@@ -100,7 +100,7 @@ function DevPage(props: any){
         setUpdateProfileImage(!updateProfileImage);
         if(props.location.state!==undefined){
             if(props.location.state.username!==undefined && props.location.state.password!==undefined){
-                setPageHeader((<PageHeader logged={true} typeUser="admin" username={props.location.state.username} password={props.location.state.password} update={updateProfileImage}/>));
+                setPageHeader((<PageHeader logged={true} typeUser="dev" username={props.location.state.username} password={props.location.state.password} update={updateProfileImage}/>));
             }
         }
         
@@ -134,7 +134,7 @@ function DevPage(props: any){
                             </Tabs>
                         </AppBar>
 
-                        <div className="boxSuccess">
+                        <div id="boxSuccess">
                             <div className="searchBox">
                                     {createSomething.active? 
                                     <p></p>
