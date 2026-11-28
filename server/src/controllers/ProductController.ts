@@ -1,246 +1,119 @@
-import {Request, Response} from 'express';
-import db from "../database/connections";
-import bcrypt from 'bcrypt';
+import { Request, Response } from 'express';
+import db from '../database/connections';
+import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
-export default class ProductController{
+const PRODUCT_COLUMNS = ['id', 'name', 'description', 'image_url', 'category'];
+const PRODUCT_EDITABLE = ['name', 'description', 'image_url', 'category'];
 
-    async getAllProductsData(request: Request, response: Response){
-        const {user, password, columnOrder, order, textSearch, filter, exact} = request.query;
+export default class ProductController {
+  // GET /getproduct (protegido)
+  async getAllProductsData(request: Request, response: Response) {
+    const { columnOrder, order, textSearch, filter, exact } = request.query;
+    if (textSearch === undefined || filter === undefined) return response.status(400).send();
 
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || order===undefined || textSearch===undefined || filter===undefined){
-            return response.status(400).send();
-        }
+    const col = safeColumn(columnOrder, PRODUCT_COLUMNS, 'id');
+    const ord = safeOrder(order);
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        let selectedAllProducts = {};
-        //Access denied
-        if(exact==='true'){
-            selectedAllProducts = await db('product')
-                .where('product.id', '=', textSearch as string);
-            return response.status(201).json({"error": 0, "pk": "id", "product": selectedAllProducts});
-        }else if(filter==='all'){
-            selectedAllProducts = await db('product')
-                .where('product.id', 'like', '%'+textSearch+'%')
-                .orWhere('product.name', 'like', '%'+textSearch+'%')
-                .orWhere('product.description', 'like', '%'+textSearch+'%')
-                .orWhere('product.category', 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }else{
-            selectedAllProducts = await db('product')
-                .where('product.'+filter, 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }
-
-        return response.status(201).json({"error": 0, "pk": "id","products": selectedAllProducts});
+    if (exact === 'true') {
+      const rows = await db('product').where('product.id', '=', String(textSearch));
+      return response.status(201).json({ error: 0, pk: 'id', product: rows });
     }
 
-    async deleteProduct(request: Request, response: Response){
-        const {user, password, pktodel} = request.query;
-
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || pktodel===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const productToDelete = await db('product')
-            .where('id', '=', pktodel as string);
-
-        if(productToDelete.length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'admin' || selectedUsers[0].type === 'dev'){
-            //remove
-            await db('product')
-                .where('id', '=', pktodel as string)
-                .del();
-
-            await db('offer')
-                .where('product_id', '=', pktodel as string)
-                .del();
-        }else{
-            return response.status(200).json({"error": 2});
-        }
-
-        await db('history').insert({
-            username: user,
-            action: 'DEL PRODUCT '+pktodel
-        })
-
-        return response.status(201).json({"error": 0});
+    let q = db('product');
+    if (filter === 'all') {
+      q = q.where((b) => {
+        PRODUCT_COLUMNS.forEach((c) => b.orWhere('product.' + c, 'like', '%' + textSearch + '%'));
+      });
+    } else {
+      const fcol = validColumn(filter, PRODUCT_COLUMNS);
+      if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
+      q = q.where('product.' + fcol, 'like', '%' + textSearch + '%');
     }
 
-    async create(request: Request, response: Response){
-        const {
-            name,
-            description,
-            image_url,
-            category,
-            user,
-            password
-        } = request.body;
+    const rows = await q.orderBy(col, ord);
+    return response.status(201).json({ error: 0, pk: 'id', products: rows });
+  }
 
-        //If something is wrong with the data
-        if(name===undefined || description===undefined || image_url===undefined || category===undefined || user===undefined || password===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        if(selectedUsers[0].type!=='admin' && selectedUsers[0].type!=='dev'){
-            return response.status(200).json({"error": 2});
-        }
-
-        const selectedCategories = await db('category')
-            .where('name', '=', category as string);
-
-        if(selectedCategories.length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        let trx = await db.transaction();
-
-        try{
-            await trx('product').insert({
-                name,
-                description,
-                image_url,
-                category
-            });
-
-            await trx('history').insert({
-                username: user,
-                action: 'ADD PRODUCT '+name
-            })
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({"error": 1})
-        }
+  // POST /createproduct (protegido, admin/dev)
+  async create(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { name, description, image_url, category } = request.body;
+    if (
+      name === undefined ||
+      description === undefined ||
+      image_url === undefined ||
+      category === undefined
+    ) {
+      return response.status(400).send();
     }
-    
-    async alterProduct(request: Request, response: Response){
-        const {
-            valuePk,
-            change,
-            valueChange,
-            user,
-            pass
-        } = request.body;
+    if (me.type !== 'admin' && me.type !== 'dev') return response.status(200).json({ error: 2 });
 
-        //If something is wrong with the data
-        if(valuePk===undefined || change===undefined || valueChange===undefined || user===undefined || pass===undefined){
-            return response.status(400).send();
-        }
+    const categories = await db('category').where('name', '=', category);
+    if (categories.length === 0) return response.status(200).json({ error: 1 });
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(pass, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'user'){
-            return response.status(200).json({"error": 2});
-        }
-
-        if(change==='category'){
-            const categoryExist = await db('category')
-                .where('name', '=', valueChange as string);
-
-            if(categoryExist.length===0){
-                return response.status(200).json({"error": 1});
-            }
-        }
-
-        let trx = await db.transaction();
-
-        try{
-            //alter column set
-            await trx('product')
-                .where('id', '=', valuePk as string)
-                .update({[change]: valueChange});
-
-            if(change==='id'){
-                await trx('offer')
-                    .where('product_id', '=', valuePk as string)
-                    .update({'product_id': valueChange});
-            }
-
-            if(change!=='image_url' && change!=='description'){
-                await trx('history').insert({
-                    username: user,
-                    action: 'CHANGE PRODUCT='+valuePk+'/'+change+' TO '+valueChange
-                })
-            }else{
-                await trx('history').insert({
-                    username: user,
-                    action: 'CHANGE PRODUCT='+valuePk+'/'+change
-                })
-            }
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({
-                "error": 1
-            })
-        }
+    const trx = await db.transaction();
+    try {
+      await trx('product').insert({ name, description, image_url, category });
+      await trx('history').insert({ username: me.username, action: 'ADD PRODUCT ' + name });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
     }
+  }
+
+  // POST /alterproduct (protegido, admin/dev)
+  async alterProduct(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { valuePk, change, valueChange } = request.body;
+    if (valuePk === undefined || change === undefined || valueChange === undefined) {
+      return response.status(400).send();
+    }
+    if (!PRODUCT_EDITABLE.includes(change)) {
+      return response.status(400).json({ error: 'Campo não editável.' });
+    }
+    if (me.type === 'user') return response.status(200).json({ error: 2 });
+
+    if (change === 'category') {
+      const exists = await db('category').where('name', '=', valueChange);
+      if (exists.length === 0) return response.status(200).json({ error: 1 });
+    }
+
+    const trx = await db.transaction();
+    try {
+      await trx('product')
+        .where('id', '=', valuePk)
+        .update({ [change]: valueChange });
+      await trx('history').insert({
+        username: me.username,
+        action:
+          change !== 'image_url' && change !== 'description'
+            ? 'CHANGE PRODUCT=' + valuePk + '/' + change + ' TO ' + valueChange
+            : 'CHANGE PRODUCT=' + valuePk + '/' + change,
+      });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
+    }
+  }
+
+  // DELETE /deleteproduct (protegido, admin/dev)
+  async deleteProduct(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { pktodel } = request.query;
+    if (pktodel === undefined) return response.status(400).send();
+    if (me.type !== 'admin' && me.type !== 'dev') return response.status(200).json({ error: 2 });
+
+    const target = await db('product').where('id', '=', String(pktodel));
+    if (target.length === 0) return response.status(200).json({ error: 1 });
+
+    await db('product').where('id', '=', String(pktodel)).del();
+    await db('offer').where('product_id', '=', String(pktodel)).del();
+    await db('history').insert({ username: me.username, action: 'DEL PRODUCT ' + pktodel });
+
+    return response.status(201).json({ error: 0 });
+  }
 }

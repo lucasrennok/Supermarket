@@ -1,259 +1,140 @@
-import {Request, Response} from 'express';
-import db from "../database/connections";
-import bcrypt from 'bcrypt';
+import { Request, Response } from 'express';
+import db from '../database/connections';
+import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
-export default class OfferController{
+const OFFER_COLUMNS = [
+  'id',
+  'price',
+  'quantity',
+  'product_id',
+  'quantity_type',
+  'provider',
+  'status',
+];
+const OFFER_EDITABLE = ['price', 'quantity', 'product_id', 'quantity_type', 'provider', 'status'];
 
-    async getOfferPrivilegeUser(request: Request, response: Response){
-        const {user, password, product_id} = request.query;
+export default class OfferController {
+  // GET /getoffer (público)
+  async getAllOffersData(request: Request, response: Response) {
+    const { columnOrder, order, textSearch, filter, exact } = request.query;
+    if (textSearch === undefined || filter === undefined) return response.status(400).send();
 
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || product_id===undefined){
-            return response.status(400).send();
-        }
+    const col = safeColumn(columnOrder, OFFER_COLUMNS, 'id');
+    const ord = safeOrder(order);
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const selectedProducts = await db('product')
-            .where('id', '=', product_id as string)
-            .where('username', '=', user as string);
-
-        if(selectedProducts[0].length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        const selectedOffers = await db('offer')
-            .where('product_id', '=', product_id as string);
-
-        return response.status(201).json({"error": 0, "pk": "id","offers": selectedOffers});
+    if (exact === 'true') {
+      const rows = await db('offer').where('offer.id', '=', String(textSearch));
+      return response.status(201).json({ error: 0, pk: 'id', offer: rows });
     }
 
-    async getAllOffersData(request: Request, response: Response){
-        const {columnOrder, order, textSearch, filter, exact} = request.query;
-
-        //If something is wrong with the data
-        if(order===undefined || textSearch===undefined || filter===undefined){
-            return response.status(400).send();
-        }
-
-        let selectedAllOffers = {};
-        //Access denied
-        if(exact==='true'){
-            selectedAllOffers = await db('offer')
-                .where('offer.id', '=', textSearch as string);
-            return response.status(201).json({"error": 0, "pk": "id", "offer": selectedAllOffers});
-        }else if(filter==='all'){
-            selectedAllOffers = await db('offer')
-                .where('offer.id', 'like', '%'+textSearch+'%')
-                .orWhere('offer.price', 'like', '%'+textSearch+'%')
-                .orWhere('offer.quantity', 'like', '%'+textSearch+'%')
-                .orWhere('offer.product_id', 'like', '%'+textSearch+'%')
-                .orWhere('offer.provider', 'like', '%'+textSearch+'%')
-                .orWhere('offer.status', 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }else{
-            selectedAllOffers = await db('offer')
-                .where('offer.'+filter, 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }
-
-        return response.status(201).json({"error": 0, "pk": "id","offers": selectedAllOffers});
+    let q = db('offer');
+    if (filter === 'all') {
+      q = q.where((b) => {
+        OFFER_COLUMNS.forEach((c) => b.orWhere('offer.' + c, 'like', '%' + textSearch + '%'));
+      });
+    } else {
+      const fcol = validColumn(filter, OFFER_COLUMNS);
+      if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
+      q = q.where('offer.' + fcol, 'like', '%' + textSearch + '%');
     }
 
-    async deleteOffer(request: Request, response: Response){
-        const {user, password, pktodel} = request.query;
+    const rows = await q.orderBy(col, ord);
+    return response.status(201).json({ error: 0, pk: 'id', offers: rows });
+  }
 
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || pktodel===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const offerToDelete = await db('offer')
-            .where('id', '=', pktodel as string);
-
-        if(offerToDelete.length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'admin' || selectedUsers[0].type === 'dev'){
-            //remove
-            await db('offer')
-                .where('id', '=', pktodel as string)
-                .del();
-        }else{
-            return response.status(200).json({"error": 2});
-        }
-
-        await db('history').insert({
-            username: user,
-            action: 'DEL OFFER '+pktodel
-        })
-
-        return response.status(201).json({"error": 0});
+  // POST /createoffer (protegido) — a oferta fica em nome do usuário logado
+  async create(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { price, quantity, productId, quantityType, status } = request.body;
+    if (
+      price === undefined ||
+      quantity === undefined ||
+      productId === undefined ||
+      status === undefined ||
+      quantityType === undefined
+    ) {
+      return response.status(400).send();
     }
 
-    async create(request: Request, response: Response){
-        const {
-            price,
-            quantity,
-            productId,
-            quantityType,
-            status,
-            user,
-            password
-        } = request.body;
+    const products = await db('product').where('id', '=', productId);
+    if (products.length === 0) return response.status(200).json({ error: 1 });
 
-        //If something is wrong with the data
-        if(price===undefined || quantity===undefined || productId===undefined || status===undefined || user===undefined || password===undefined || quantityType===undefined){
-            return response.status(400).send();
-        }
+    const trx = await db.transaction();
+    try {
+      await trx('offer').insert({
+        price,
+        quantity,
+        product_id: productId,
+        provider: me.username,
+        quantity_type: quantityType,
+        status,
+      });
+      await trx('history').insert({ username: me.username, action: 'ADD OFFER ' + productId });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
+    }
+  }
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const selectedProducts = await db('product')
-            .where('id', '=', productId as string);
-
-        if(selectedProducts[0].length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        let trx = await db.transaction();
-
-        try{
-            await trx('offer').insert({
-                price,
-                quantity,
-                product_id: productId,
-                provider: user,
-                quantity_type: quantityType,
-                status
-            });
-
-            await trx('history').insert({
-                username: user,
-                action: 'ADD OFFER '+productId
-            })
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({"error": 1})
-        }
+  // POST /alteroffer (protegido) — admin/dev, ou o próprio provider da oferta
+  async alterOffer(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { valuePk, change, valueChange } = request.body;
+    if (valuePk === undefined || change === undefined || valueChange === undefined) {
+      return response.status(400).send();
+    }
+    if (!OFFER_EDITABLE.includes(change)) {
+      return response.status(400).json({ error: 'Campo não editável.' });
     }
 
-    async alterOffer(request: Request, response: Response){
-        const {
-            valuePk,
-            change,
-            valueChange,
-            user,
-            pass
-        } = request.body;
+    const offers = await db('offer').where('id', '=', valuePk);
+    if (offers.length === 0) return response.status(200).json({ error: 1 });
 
-        //If something is wrong with the data
-        if(valuePk===undefined || change===undefined || valueChange===undefined || user===undefined || pass===undefined){
-            return response.status(400).send();
-        }
+    const isOwner = offers[0].provider === me.username;
+    if (me.type === 'user' && !isOwner) return response.status(200).json({ error: 2 });
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(pass, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'user'){
-            return response.status(200).json({"error": 2});
-        }
-
-        if(change==='product_id'){
-            const productExist = await db('product')
-                .where('id', '=', valueChange as number);
-
-            if(productExist.length===0){
-                return response.status(200).json({"error": 1});
-            }
-        }else if(change==='provider'){
-            const userExist = await db('user')
-                .where('username', '=', valueChange as string);
-
-            if(userExist.length===0){
-                return response.status(200).json({"error": 1});
-            }
-        }
-
-        let trx = await db.transaction();
-
-        try{
-            //alter column set
-            await trx('offer')
-                .where('id', '=', valuePk as string)
-                .update({[change]: valueChange});
-
-            await trx('history').insert({
-                username: user,
-                action: 'CHANGE OFFER='+valuePk+'/'+change+' TO '+valueChange
-            })
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({
-                "error": 1
-            })
-        }
+    if (change === 'product_id') {
+      const exists = await db('product').where('id', '=', valueChange);
+      if (exists.length === 0) return response.status(200).json({ error: 1 });
+    } else if (change === 'provider') {
+      const exists = await db('user').where('username', '=', valueChange);
+      if (exists.length === 0) return response.status(200).json({ error: 1 });
     }
+
+    const trx = await db.transaction();
+    try {
+      await trx('offer')
+        .where('id', '=', valuePk)
+        .update({ [change]: valueChange });
+      await trx('history').insert({
+        username: me.username,
+        action: 'CHANGE OFFER=' + valuePk + '/' + change + ' TO ' + valueChange,
+      });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
+    }
+  }
+
+  // DELETE /deleteoffer (protegido) — admin/dev, ou o próprio provider
+  async deleteOffer(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { pktodel } = request.query;
+    if (pktodel === undefined) return response.status(400).send();
+
+    const offers = await db('offer').where('id', '=', String(pktodel));
+    if (offers.length === 0) return response.status(200).json({ error: 1 });
+
+    const isOwner = offers[0].provider === me.username;
+    if (me.type === 'user' && !isOwner) return response.status(200).json({ error: 2 });
+
+    await db('offer').where('id', '=', String(pktodel)).del();
+    await db('history').insert({ username: me.username, action: 'DEL OFFER ' + pktodel });
+
+    return response.status(201).json({ error: 0 });
+  }
 }

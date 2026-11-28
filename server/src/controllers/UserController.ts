@@ -1,405 +1,199 @@
-import {Request, Response} from 'express';
-import db from "../database/connections";
-import bcrypt from 'bcrypt';
+import { Request, Response } from 'express';
+import db from '../database/connections';
+import bcrypt from 'bcryptjs';
+import {
+  signToken,
+  currentUser,
+  getUserFromRequest,
+  safeColumn,
+  safeOrder,
+  validColumn,
+} from '../auth';
 
-export default class UserController{
+const USER_COLUMNS = ['username', 'name', 'email', 'phone', 'type', 'image_url'];
+const USER_SELECT = USER_COLUMNS.map((c) => 'user.' + c);
+// Colunas que podem ser alteradas (type tratado à parte: só dev).
+const USER_EDITABLE = ['name', 'email', 'phone', 'password', 'image_url', 'username'];
 
-    async login(request: Request, response: Response){
-        const {user, password, type} = request.query;
-
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || type===undefined){
-            return response.status(400).send();
-        }
-
-        //Register first dev
-        if(type==='dev'){
-            const selectedAllUsersDev = await db('user')
-                .where('user.type','=', 'dev');
-            if(selectedAllUsersDev.length===0){
-                const objDev = {
-                    "name": "admin",
-                    "email": "",
-                    "username": "admin123",
-                    "password": "admin123",
-                    "phone": "",
-                    "type": "dev",
-                    "image_url": "https://www.iconfinder.com/data/icons/small-n-flat/24/user-alt-512.png"
-                };
-        
-                const salt = bcrypt.genSaltSync(10);
-                const hash = bcrypt.hashSync(objDev.password, salt);
-        
-                let trx = await db.transaction();
-        
-                try{
-                    await trx('user').insert({
-                        username: objDev.username,
-                        name: objDev.name,
-                        email: objDev.email,
-                        password: hash,
-                        phone: objDev.phone,
-                        type: objDev.type,
-                        image_url: objDev.image_url
-                    });
-                    
-                    await trx('history').insert({
-                        username: 'System',
-                        action: 'ADD USER '+objDev.username
-                    })
-        
-                    await trx.commit();
-                }catch(err){
-                    await trx.rollback();
-                }
-            }
-        }
-
-        //Diferent from the default types
-        if(type!=='admin' && type!=='user' && type!=='dev'){
-            return response.status(200).json({"error": 1});
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'user' && type!=='user'){
-            return response.status(200).json({"error": 2});
-        }else if(selectedUsers[0].type === 'admin' && type==='dev'){
-            return response.status(200).json({"error": 2});
-        }
-
-        selectedUsers[0].password = undefined;
-
-        return response.status(201).json({"error": 0, "pk": "username","user": selectedUsers[0]});
+export default class UserController {
+  // POST /login  body: { user, password }
+  async login(request: Request, response: Response) {
+    const { user, password } = request.body;
+    if (user === undefined || password === undefined) {
+      return response.status(400).json({ error: 'Dados incompletos.' });
     }
 
-    async getAllUsersData(request: Request, response: Response){
-        const {user, password, columnOrder, order, textSearch, filter, exact} = request.query;
-
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || order===undefined || textSearch===undefined || filter===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        let selectedAllUsers = {};
-        //Access denied
-        if(selectedUsers[0].type === 'admin'){
-            if(exact==='true'){
-                selectedAllUsers = await db('user')
-                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                    .where('user.username', '=', textSearch as string);
-                return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
-            }else if(filter==='all'){
-                selectedAllUsers = await db('user')
-                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                    .where('user.type', '=', 'user')
-                    .where('user.username', 'like', '%'+textSearch+'%')
-                    .orWhere('user.name', 'like', '%'+textSearch+'%')
-                    .orWhere('user.email', 'like', '%'+textSearch+'%')
-                    .orWhere('user.phone', 'like', '%'+textSearch+'%')
-                    .orWhere('user.type', 'like', '%'+textSearch+'%')
-                    .orderBy(columnOrder as string, order as string);
-            }else{
-                selectedAllUsers = await db('user')
-                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                    .where('user.type', '=', 'user')
-                    .where('user.'+filter, 'like', '%'+textSearch+'%')
-                    .orderBy(columnOrder as string, order as string);
-            }
-        }else if(selectedUsers[0].type === 'dev'){
-            if(exact==='true'){
-                selectedAllUsers = await db('user')
-                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                    .where('user.username', '=', textSearch as string);
-                return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
-            }else if(filter==='all'){
-                selectedAllUsers = await db('user')
-                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                    .where('user.username', 'like', '%'+textSearch+'%')
-                    .orWhere('user.name', 'like', '%'+textSearch+'%')
-                    .orWhere('user.email', 'like', '%'+textSearch+'%')
-                    .orWhere('user.phone', 'like', '%'+textSearch+'%')
-                    .orWhere('user.type', 'like', '%'+textSearch+'%')
-                    .orderBy(columnOrder as string, order as string);
-            }else{
-                selectedAllUsers = await db('user')
-                    .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                    .where('user.'+filter, 'like', '%'+textSearch+'%')
-                    .orderBy(columnOrder as string, order as string);
-            }
-        }else if(selectedUsers[0].username===user){
-            selectedAllUsers = await db('user')
-                .select('user.username', 'user.name', 'user.email', 'user.phone', 'user.type', 'user.image_url')
-                .where('user.username', '=', textSearch as string);
-            return response.status(201).json({"error": 0, "pk": "username", "user": selectedAllUsers});
-        }else{
-            return response.status(200).json({"error": 2});
-        }
-
-        return response.status(201).json({"error": 0, "pk": "username","users": selectedAllUsers});
+    const users = await db('user').where('username', '=', user);
+    if (users.length === 0 || !bcrypt.compareSync(String(password), users[0].password)) {
+      return response.status(401).json({ error: 'Usuário ou senha inválidos.' });
     }
 
-    async deleteUser(request: Request, response: Response){
-        const {user, password, pktodel} = request.query;
+    const safe = { ...users[0] };
+    delete safe.password;
+    const token = signToken({ username: users[0].username, type: users[0].type });
+    return response.status(200).json({ error: 0, token, pk: 'username', user: safe });
+  }
 
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || pktodel===undefined){
-            return response.status(400).send();
-        }
+  // POST /register — público para type='user'; admin/dev exige token de dev.
+  async register(request: Request, response: Response) {
+    const { name, email, username, password, phone, type, image_url } = request.body;
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const userToDelete = await db('user')
-            .where('username', '=', pktodel as string);
-
-        if(userToDelete.length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'admin' && userToDelete[0].type === 'user'){
-            //remove
-            await db('user')
-                .where('username', '=', pktodel as string)
-                .del();
-
-            await db('offer')
-                .where('provider', '=', pktodel as string)
-                .del();
-        }else if(selectedUsers[0].type === 'dev'){
-            //remove
-            await db('user')
-                .where('username', '=', pktodel as string)
-                .del();
-
-            await db('offer')
-                .where('provider', '=', pktodel as string)
-                .del();
-        }else{
-            return response.status(200).json({"error": 2});
-        }
-
-        await db('history').insert({
-            username: user,
-            action: 'DEL USER '+pktodel
-        })
-
-        return response.status(201).json({"error": 0});
+    if (
+      [name, email, username, password, phone, type, image_url].some((v) => v === undefined) ||
+      String(username).length < 6 ||
+      String(password).length < 6 ||
+      String(phone).length < 8 ||
+      String(email).length < 5 ||
+      String(name).length === 0
+    ) {
+      return response.status(400).json({ error: 'Dados inválidos.' });
     }
 
-    async register(request: Request, response: Response){
-        const {
-            name,
-            email,
-            username,
-            password,
-            phone,
-            type,
-            image_url,
-            adminuser,
-            adminpass
-        } = request.body;
-
-        //If something is wrong with the data
-        if(image_url===undefined || type===undefined || name===undefined || email===undefined || username===undefined || password===undefined || phone===undefined || username.length<6 || password.length<6 || phone.length<8 || email.length<5 || name.length===0){
-            return response.status(400).send();
-        }
-
-        const salt = bcrypt.genSaltSync(10);
-        const hash = bcrypt.hashSync(password, salt);
-        
-        //Verify if type of user is dev
-        if(type!=='admin' && type!=='user' && type!=='dev'){
-            return response.status(200).json({"error": 1});
-        }else if(type==='dev' || type==='admin'){
-
-            const selectedUsers = await db('user')
-                .where('username', '=', adminuser as string);
-
-            let db_password = ''
-            //Pick hash password
-            if(selectedUsers.length!==0){
-                db_password = selectedUsers[0].password
-            }
-
-            //Nothing returned or password is wrong
-            if(selectedUsers.length===0 || !bcrypt.compareSync(adminpass, db_password)){
-                return response.status(200).json({"error": 1});
-            }
-
-            //Access denied
-            if(selectedUsers[0].type !== 'dev'){
-                return response.status(200).json({"error": 2});
-            }
-        }
-
-        let trx = await db.transaction();
-
-        try{
-            await trx('user').insert({
-                username,
-                name,
-                email,
-                password: hash,
-                phone,
-                type,
-                image_url
-            });
-
-            await trx('history').insert({
-                username: adminuser? adminuser : '_',
-                action: 'ADD USER '+username
-            })
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            const selectedEmailNum = await db('user')
-                .count('email as email')
-                .where('email', '=', email as string)
-
-            const selectedPhoneNum = await db('user')
-                .count('phone as phone')
-                .where('phone', '=', phone as string)
-
-            const selectedUsernameNum = await db('user')
-                .count('username as username')
-                .where('username', '=', username as string)
-
-            return response.status(200).json({
-                "error": 1,
-                "email": selectedEmailNum[0].email,
-                "phone": selectedPhoneNum[0].phone,
-                "username": selectedUsernameNum[0].username
-            })
-        }
+    if (!['user', 'admin', 'dev'].includes(type)) {
+      return response.status(400).json({ error: 'Tipo inválido.' });
     }
 
-    async alterUser(request: Request, response: Response){
-        const {
-            valuePk,
-            change,
-            valueChange,
-            user,
-            pass
-        } = request.body;
-
-        //If something is wrong with the data
-        if(valuePk===undefined || change===undefined || valueChange===undefined || user===undefined || pass===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(pass, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'user' && user!==valuePk){
-            return response.status(200).json({"error": 2});
-        }else{
-            const selectedUsersToChange = await db('user')
-                .where('username', '=', valuePk as string);
-            if(selectedUsers[0].type === 'admin' && selectedUsersToChange[0].type === 'dev'){
-                return response.status(200).json({"error": 2});
-            }
-        }
-    
-        let trx = await db.transaction();
-
-        try{
-            //alter column set
-            if(change!=='password'){
-                await trx('user')
-                    .where('username', '=', valuePk as string)
-                    .update({[change]: valueChange});
-
-                await trx('history').insert({
-                    username: user,
-                    action: 'CHANGE USER/'+change+' TO '+valueChange
-                })
-            }else{
-                const salt = bcrypt.genSaltSync(10);
-                const hash = bcrypt.hashSync(valueChange, salt);
-
-                await trx('user')
-                    .where('username', '=', valuePk as string)
-                    .update({[change]: hash});
-                
-                    
-                await trx('history').insert({
-                    username: user,
-                    action: 'CHANGE USER/password'
-                })
-            }
-
-            if(change==='username'){
-                await trx('offer')
-                    .where('provider', '=', valuePk as string)
-                    .update({'provider': valueChange});
-            }
-
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({
-                "error": 1
-            })
-        }
+    if (type !== 'user') {
+      const actor = await getUserFromRequest(request);
+      if (!actor || actor.type !== 'dev') {
+        return response.status(403).json({ error: 2 });
+      }
     }
+
+    const hash = bcrypt.hashSync(String(password), 10);
+    const trx = await db.transaction();
+    try {
+      await trx('user').insert({ username, name, email, password: hash, phone, type, image_url });
+      await trx('history').insert({ username: 'System', action: 'ADD USER ' + username });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      const [emailN, phoneN, usernameN] = await Promise.all([
+        db('user').count('email as c').where('email', '=', email),
+        db('user').count('phone as c').where('phone', '=', phone),
+        db('user').count('username as c').where('username', '=', username),
+      ]);
+      return response.status(200).json({
+        error: 1,
+        email: emailN[0].c,
+        phone: phoneN[0].c,
+        username: usernameN[0].c,
+      });
+    }
+  }
+
+  // GET /getuser (protegido)
+  async getAllUsersData(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { columnOrder, order, textSearch, filter, exact } = request.query;
+    if (textSearch === undefined || filter === undefined) {
+      return response.status(400).send();
+    }
+
+    const col = safeColumn(columnOrder, USER_COLUMNS, 'username');
+    const ord = safeOrder(order);
+
+    // usuário comum só enxerga o próprio registro
+    if (me.type === 'user') {
+      const rows = await db('user').select(USER_SELECT).where('user.username', '=', me.username);
+      return response.status(201).json({ error: 0, pk: 'username', users: rows });
+    }
+
+    if (exact === 'true') {
+      const rows = await db('user')
+        .select(USER_SELECT)
+        .where('user.username', '=', String(textSearch));
+      return response.status(201).json({ error: 0, pk: 'username', users: rows });
+    }
+
+    let q = db('user').select(USER_SELECT);
+    // admin gerencia apenas usuários comuns
+    if (me.type === 'admin') q = q.where('user.type', '=', 'user');
+
+    if (filter === 'all') {
+      q = q.where((builder) => {
+        USER_COLUMNS.forEach((c) => builder.orWhere('user.' + c, 'like', '%' + textSearch + '%'));
+      });
+    } else {
+      const fcol = validColumn(filter, USER_COLUMNS);
+      if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
+      q = q.where('user.' + fcol, 'like', '%' + textSearch + '%');
+    }
+
+    const rows = await q.orderBy(col, ord);
+    return response.status(201).json({ error: 0, pk: 'username', users: rows });
+  }
+
+  // POST /alteruser (protegido)
+  async alterUser(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { valuePk, change, valueChange } = request.body;
+    if (valuePk === undefined || change === undefined || valueChange === undefined) {
+      return response.status(400).send();
+    }
+
+    const changingType = change === 'type';
+    if (!USER_EDITABLE.includes(change) && !changingType) {
+      return response.status(400).json({ error: 'Campo não editável.' });
+    }
+    if (changingType && me.type !== 'dev') {
+      return response.status(200).json({ error: 2 });
+    }
+
+    const targets = await db('user').where('username', '=', valuePk);
+    if (targets.length === 0) return response.status(200).json({ error: 1 });
+    const target = targets[0];
+
+    // permissões
+    if (me.type === 'user' && me.username !== valuePk) {
+      return response.status(200).json({ error: 2 });
+    }
+    if (me.type === 'admin' && target.type !== 'user' && target.username !== me.username) {
+      return response.status(200).json({ error: 2 });
+    }
+
+    const trx = await db.transaction();
+    try {
+      const newValue =
+        change === 'password' ? bcrypt.hashSync(String(valueChange), 10) : valueChange;
+      await trx('user')
+        .where('username', '=', valuePk)
+        .update({ [change]: newValue });
+      if (change === 'username') {
+        await trx('offer').where('provider', '=', valuePk).update({ provider: valueChange });
+      }
+      await trx('history').insert({
+        username: me.username,
+        action:
+          change === 'password'
+            ? 'CHANGE USER/password'
+            : 'CHANGE USER/' + change + ' TO ' + valueChange,
+      });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
+    }
+  }
+
+  // DELETE /deleteuser (protegido)
+  async deleteUser(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { pktodel } = request.query;
+    if (pktodel === undefined) return response.status(400).send();
+    if (me.type === 'user') return response.status(200).json({ error: 2 });
+
+    const targets = await db('user').where('username', '=', String(pktodel));
+    if (targets.length === 0) return response.status(200).json({ error: 1 });
+    if (me.type === 'admin' && targets[0].type !== 'user') {
+      return response.status(200).json({ error: 2 });
+    }
+
+    await db('user').where('username', '=', String(pktodel)).del();
+    await db('offer').where('provider', '=', String(pktodel)).del();
+    await db('history').insert({ username: me.username, action: 'DEL USER ' + pktodel });
+    return response.status(201).json({ error: 0 });
+  }
 }

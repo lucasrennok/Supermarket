@@ -1,17 +1,16 @@
-import express from 'express';
-import routes from './routes';
-import cors from 'cors';
+import 'dotenv/config';
+import app from './app';
+import db from './database/connections';
+import { migrate, seedDev } from './bootstrap';
 
-//Express create an API
-const app = express();
-app.use(cors());
+const PORT = Number(process.env.PORT) || 3333;
 
-//Limit: 20MB
-app.use(express.urlencoded({limit: '20mb', extended: true}))
-app.use(express.json({limit: '20mb'}));
-
-//Accept the routes at 'routes.ts'
-app.use(routes);
-
-//Port used
-app.listen(3333);
+(async () => {
+  await migrate();
+  await seedDev();
+  app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));
+})().catch(async (err) => {
+  console.error('Falha ao iniciar o servidor:', err);
+  await db.destroy();
+  process.exit(1);
+});

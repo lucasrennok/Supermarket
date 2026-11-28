@@ -1,228 +1,116 @@
-import {Request, Response} from 'express';
-import db from "../database/connections";
-import bcrypt from 'bcrypt';
+import { Request, Response } from 'express';
+import db from '../database/connections';
+import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
-export default class CategoryController{
+const CATEGORY_COLUMNS = ['name', 'description'];
 
-    async get(request: Request, response: Response){
-        const {} = request.query;
+export default class CategoryController {
+  // GET /getallcategory (público)
+  async get(request: Request, response: Response) {
+    const categories = await db('category');
+    return response.status(201).json({ error: 0, pk: 'name', category: categories });
+  }
 
-        const selectedCategories = await db('category');
+  // GET /getcategory (público)
+  async getAllCategoriesData(request: Request, response: Response) {
+    const { columnOrder, order, textSearch, filter, exact } = request.query;
+    if (textSearch === undefined || filter === undefined) return response.status(400).send();
 
-        return response.status(201).json({"error": 0, "pk": "name","category": selectedCategories});
+    const col = safeColumn(columnOrder, CATEGORY_COLUMNS, 'name');
+    const ord = safeOrder(order);
+
+    if (exact === 'true') {
+      const rows = await db('category').where('category.name', '=', String(textSearch));
+      return response.status(201).json({ error: 0, pk: 'name', category: rows });
     }
 
-    async getAllCategoriesData(request: Request, response: Response){
-        const {columnOrder, order, textSearch, filter, exact} = request.query;
-
-        //If something is wrong with the data
-        if(order===undefined || textSearch===undefined || filter===undefined){
-            return response.status(400).send();
-        }
-
-        let selectedAllCategories = {};
-        if(exact==='true'){
-            selectedAllCategories = await db('category')
-                .where('category.name', '=', textSearch as string);
-            return response.status(201).json({"error": 0, "pk": "name", "category": selectedAllCategories});
-        }else if(filter==='all'){
-            selectedAllCategories = await db('category')
-                .where('category.name', 'like', '%'+textSearch+'%')
-                .orWhere('category.description', 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }else{
-            selectedAllCategories = await db('category')
-                .where('category.'+filter, 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }
-
-        return response.status(201).json({"error": 0, "pk": "name", "categories": selectedAllCategories});
+    let q = db('category');
+    if (filter === 'all') {
+      q = q.where((b) => {
+        CATEGORY_COLUMNS.forEach((c) => b.orWhere('category.' + c, 'like', '%' + textSearch + '%'));
+      });
+    } else {
+      const fcol = validColumn(filter, CATEGORY_COLUMNS);
+      if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
+      q = q.where('category.' + fcol, 'like', '%' + textSearch + '%');
     }
 
-    async deleteCategory(request: Request, response: Response){
-        const {user, password, pktodel} = request.query;
+    const rows = await q.orderBy(col, ord);
+    return response.status(201).json({ error: 0, pk: 'name', categories: rows });
+  }
 
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || pktodel===undefined){
-            return response.status(400).send();
-        }
+  // POST /createcategory (protegido, admin/dev)
+  async create(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { name, description } = request.body;
+    if (name === undefined || description === undefined) return response.status(400).send();
+    if (me.type === 'user') return response.status(200).json({ error: 2 });
 
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        const categoryToDelete = await db('category')
-            .where('name', '=', pktodel as string);
-
-        if(categoryToDelete.length===0){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'admin' || selectedUsers[0].type === 'dev'){
-            //remove
-            const productsWithCategories = await db('product')
-                .where('category', '=', pktodel as string);
-            
-            //del all offers that use the product
-            productsWithCategories.forEach(async product => {
-                await db('offer')
-                    .where('product_id', '=', product.id)
-                    .del();
-            })
-
-            await db('product')
-                .where('category', '=', pktodel as string)
-                .del();
-
-            await db('category')
-                .where('name', '=', pktodel as string)
-                .del();
-        }else{
-            return response.status(200).json({"error": 2});
-        }
-
-        await db('history').insert({
-            username: user,
-            action: 'DEL CATEGORY '+pktodel
-        })
-
-        return response.status(201).json({"error": 0});
+    const trx = await db.transaction();
+    try {
+      await trx('category').insert({ name, description });
+      await trx('history').insert({ username: me.username, action: 'ADD CATEGORY ' + name });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
     }
+  }
 
-    async create(request: Request, response: Response){
-        const {
-            name,
-            description,
-            username,
-            password
-        } = request.body;
-
-        //If something is wrong with the data
-        if(name===undefined || description===undefined || username===undefined || password===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', username as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password)){
-            return response.status(401).send();
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'user'){
-            return response.status(401).send();
-        }
-
-        let trx = await db.transaction();
-        
-        try{
-            await trx('category').insert({
-                name,
-                description
-            });
-
-            await trx('history').insert({
-                username,
-                action: 'ADD CATEGORY '+name
-            })
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({"error": 1})
-        }
+  // POST /altercategory (protegido, admin/dev)
+  async alterCategory(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { valuePk, change, valueChange } = request.body;
+    if (valuePk === undefined || change === undefined || valueChange === undefined) {
+      return response.status(400).send();
     }
-    
-    async alterCategory(request: Request, response: Response){
-        const {
-            valuePk,
-            change,
-            valueChange,
-            user,
-            pass
-        } = request.body;
-
-        //If something is wrong with the data
-        if(valuePk===undefined || change===undefined || valueChange===undefined || user===undefined || pass===undefined){
-            return response.status(400).send();
-        }
-
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
-
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
-
-        //Nothing returned or password is wrong
-        if(selectedUsers.length===0 || !bcrypt.compareSync(pass, db_password)){
-            return response.status(200).json({"error": 1});
-        }
-
-        //Access denied
-        if(selectedUsers[0].type === 'user'){
-            return response.status(200).json({"error": 2});
-        }
-    
-        let trx = await db.transaction();
-
-        try{
-            //alter column set
-            await trx('category')
-                .where('name', '=', valuePk as string)
-                .update({[change]: valueChange});
-
-            if(change==='name'){
-                await trx('product')
-                    .where('category', '=', valuePk as string)
-                    .update({'category': valueChange});
-            }
-
-            if(change!=='description'){
-                await trx('history').insert({
-                    username: user,
-                    action: 'CHANGE CATEGORY='+valuePk+'/'+change+' TO '+valueChange
-                })
-            }else{
-                await trx('history').insert({
-                    username: user,
-                    action: 'CHANGE CATEGORY='+valuePk+'/'+change
-                })
-            }
-
-            await trx.commit();
-
-            return response.status(201).json({"error": 0});
-        }catch(err){
-            await trx.rollback();
-    
-            return response.status(200).json({
-                "error": 1
-            })
-        }
+    if (!CATEGORY_COLUMNS.includes(change)) {
+      return response.status(400).json({ error: 'Campo não editável.' });
     }
+    if (me.type === 'user') return response.status(200).json({ error: 2 });
+
+    const trx = await db.transaction();
+    try {
+      await trx('category')
+        .where('name', '=', valuePk)
+        .update({ [change]: valueChange });
+      if (change === 'name') {
+        await trx('product').where('category', '=', valuePk).update({ category: valueChange });
+      }
+      await trx('history').insert({
+        username: me.username,
+        action:
+          change !== 'description'
+            ? 'CHANGE CATEGORY=' + valuePk + '/' + change + ' TO ' + valueChange
+            : 'CHANGE CATEGORY=' + valuePk + '/' + change,
+      });
+      await trx.commit();
+      return response.status(201).json({ error: 0 });
+    } catch {
+      await trx.rollback();
+      return response.status(200).json({ error: 1 });
+    }
+  }
+
+  // DELETE /deletecategory (protegido, admin/dev)
+  async deleteCategory(request: Request, response: Response) {
+    const me = currentUser(request);
+    const { pktodel } = request.query;
+    if (pktodel === undefined) return response.status(400).send();
+    if (me.type === 'user') return response.status(200).json({ error: 2 });
+
+    const target = await db('category').where('name', '=', String(pktodel));
+    if (target.length === 0) return response.status(200).json({ error: 1 });
+
+    const products = await db('product').where('category', '=', String(pktodel));
+    for (const product of products) {
+      await db('offer').where('product_id', '=', product.id).del();
+    }
+    await db('product').where('category', '=', String(pktodel)).del();
+    await db('category').where('name', '=', String(pktodel)).del();
+    await db('history').insert({ username: me.username, action: 'DEL CATEGORY ' + pktodel });
+
+    return response.status(201).json({ error: 0 });
+  }
 }

@@ -1,46 +1,33 @@
-import {Request, Response} from 'express';
-import db from "../database/connections";
-import bcrypt from 'bcrypt';
+import { Request, Response } from 'express';
+import db from '../database/connections';
+import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
-export default class HistoryController{
+const HISTORY_COLUMNS = ['id', 'created_at', 'username', 'action'];
 
-    async getHistory(request: Request, response: Response){
-        const {user, password, columnOrder, order, textSearch, filter} = request.query;
+export default class HistoryController {
+  // GET /gethistory (protegido, apenas dev)
+  async getHistory(request: Request, response: Response) {
+    const me = currentUser(request);
+    if (me.type !== 'dev') return response.status(200).json({ error: 2 });
 
-        //If something is wrong with the data
-        if(user===undefined || password===undefined || order===undefined || textSearch===undefined || filter===undefined){
-            return response.status(400).send();
-        }
-        
-        const selectedUsers = await db('user')
-            .where('username', '=', user as string);
+    const { columnOrder, order, textSearch, filter } = request.query;
+    if (textSearch === undefined || filter === undefined) return response.status(400).send();
 
-        let db_password = ''
-        //Pick hash password
-        if(selectedUsers.length!==0){
-            db_password = selectedUsers[0].password
-        }
+    const col = safeColumn(columnOrder, HISTORY_COLUMNS, 'id');
+    const ord = safeOrder(order);
 
-        //Nothing returned or password is wrong or type !== dev
-        if(selectedUsers.length===0 || !bcrypt.compareSync(password, db_password) || selectedUsers[0].type!=='dev'){
-            return response.status(200).json({"error": 1});
-        }
-
-        let selectedAllHistory = {};
-        
-        if(filter==='all'){
-            selectedAllHistory = await db('history')
-                .where('id', 'like', '%'+textSearch+'%')
-                .orWhere('created_at', 'like', '%'+textSearch+'%')
-                .orWhere('username', 'like', '%'+textSearch+'%')
-                .orWhere('action', 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }else{
-            selectedAllHistory = await db('history')
-                .where(filter as string, 'like', '%'+textSearch+'%')
-                .orderBy(columnOrder as string, order as string);
-        }
-
-        return response.status(201).json({"error": 0, "pk": "id","history": selectedAllHistory});
+    let q = db('history');
+    if (filter === 'all') {
+      q = q.where((b) => {
+        HISTORY_COLUMNS.forEach((c) => b.orWhere(c, 'like', '%' + textSearch + '%'));
+      });
+    } else {
+      const fcol = validColumn(filter, HISTORY_COLUMNS);
+      if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
+      q = q.where(fcol, 'like', '%' + textSearch + '%');
     }
+
+    const rows = await q.orderBy(col, ord);
+    return response.status(201).json({ error: 0, pk: 'id', history: rows });
+  }
 }
