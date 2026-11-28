@@ -1,0 +1,14 @@
+node_modules/
+coverage/
+build/
+dist/
+*.log
+.DS_Store
+
+# variáveis de ambiente
+.env
+server/.env
+web/.env
+
+# banco local (dev)
+server/src/database/database.sqlite

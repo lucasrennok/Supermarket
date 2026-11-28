@@ -1,0 +1,25 @@
+{
+  "name": "supermarket",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sistema de mercado (API Node/TS + front React) com SQLite (dev) e PostgreSQL (prod).",
+  "scripts": {
+    "lint": "eslint \"server/src/**/*.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint": "^9.17.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "typescript-eslint": "^8.18.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,json,css,md}": "prettier --write",
+    "server/src/**/*.ts": "eslint --fix"
+  }
+}
