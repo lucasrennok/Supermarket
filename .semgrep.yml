@@ -1,0 +1,28 @@
+rules:
+  - id: no-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: 'eval() permite execução de código arbitrário (CWE-95).'
+    pattern: eval(...)
+
+  - id: no-function-constructor
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: 'new Function() equivale a eval() (CWE-95).'
+    pattern: new Function(...)
+
+  - id: child-process-exec-concat
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: 'exec() com string concatenada pode permitir command injection (CWE-78). Use execFile com argumentos.'
+    patterns:
+      - pattern-either:
+          - pattern: $CP.exec('...' + ...)
+          - pattern: $CP.exec(`...${...}...`)
+
+  - id: jwt-secret-hardcoded
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: 'Segredo de JWT hardcoded. Use variável de ambiente.'
+    patterns:
+      - pattern: jwt.sign(..., '...', ...)
