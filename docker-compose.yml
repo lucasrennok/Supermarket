@@ -1,0 +1,34 @@
+# Sobe a API já com PostgreSQL (igual a produção) para teste local.
+# Para desenvolvimento normal, use SQLite rodando o server direto (npm start).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: supermarket
+      POSTGRES_PASSWORD: supermarket
+      POSTGRES_DB: supermarket
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./server
+    environment:
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supermarket
+      DB_PASSWORD: supermarket
+      DB_NAME: supermarket
+      JWT_SECRET: troque-este-segredo
+      DEV_USERNAME: developer
+      DEV_PASSWORD: troque-esta-senha
+      PORT: 3333
+    ports:
+      - '3333:3333'
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
