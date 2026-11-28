@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [master, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, type-check, testes e coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: Instalar tooling (raiz)
+        run: npm ci
+      - name: Checar formatacao (Prettier)
+        run: npm run format:check
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Instalar dependencias do server
+        working-directory: server
+        run: npm ci
+      - name: Type-check (tsc)
+        working-directory: server
+        run: npm run typecheck
+      - name: Testes + coverage
+        working-directory: server
+        run: npm run test:coverage
+      - name: Publicar coverage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage
+          path: server/coverage/
+
+  sast-semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Instalar Semgrep
+        run: pipx install semgrep
+      - name: Regras locais (bloqueantes)
+        run: semgrep --config .semgrep.yml --error server/src web/src
+      - name: Regras da registry (informativo)
+        run: semgrep --config p/typescript --config p/javascript --config p/secrets server/src web/src
+        continue-on-error: true
+
+  dast-zap:
+    name: DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Instalar e subir a API (SQLite)
+        working-directory: server
+        env:
+          DB_CLIENT: sqlite
+          JWT_SECRET: ci-secret
+          DEV_USERNAME: dev
+          DEV_PASSWORD: devpass123
+        run: |
+          npm ci
+          npm start &
+          for i in $(seq 1 20); do
+            curl -sf -X POST http://localhost:3333/login -H 'Content-Type: application/json' -d '{"user":"dev","password":"devpass123"}' && break
+            sleep 2
+          done
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: http://localhost:3333
+          fail_action: false
+          allow_issue_writing: false
