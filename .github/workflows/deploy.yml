@@ -1,0 +1,82 @@
+name: Deploy (manual)
+
+# Deploy MANUAL: dispare pela aba Actions escolhendo o ambiente.
+# A branch dev faz deploy no ambiente de desenvolvimento; a master, em producao.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente de destino
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build da imagem e deploy na AWS
+    runs-on: ubuntu-latest
+    # Usa os secrets do GitHub Environment correspondente (dev ou prod).
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar credenciais AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+
+      # ---- API: imagem Docker -> Amazon ECR ----
+      - name: Login no Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build e push da imagem da API
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPO: ${{ secrets.ECR_REPOSITORY }}
+        run: |
+          IMAGE="$REGISTRY/$REPO:${{ inputs.environment }}-${{ github.sha }}"
+          docker build -t "$IMAGE" ./server
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      # ---- API: roda a imagem na instancia EC2 (via SSH) ----
+      - name: Deploy da API na EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.ecr.outputs.registry }}
+            docker pull ${{ env.IMAGE }}
+            docker stop supermarket-api || true
+            docker rm supermarket-api || true
+            docker run -d --name supermarket-api --restart unless-stopped -p 3333:3333 \
+              -e DB_CLIENT=pg \
+              -e DATABASE_URL='${{ secrets.DATABASE_URL }}' \
+              -e JWT_SECRET='${{ secrets.JWT_SECRET }}' \
+              -e DEV_USERNAME='${{ secrets.DEV_USERNAME }}' \
+              -e DEV_PASSWORD='${{ secrets.DEV_PASSWORD }}' \
+              ${{ env.IMAGE }}
+
+      # ---- Front: build estatico -> S3 (+ invalidacao do CloudFront) ----
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Build do front
+        working-directory: web
+        env:
+          REACT_APP_API_URL: ${{ secrets.API_URL }}
+        run: |
+          npm ci
+          npm run build
+      - name: Enviar front para o S3
+        run: aws s3 sync web/build "s3://${{ secrets.S3_BUCKET }}" --delete
+      - name: Invalidar cache do CloudFront
+        if: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID != '' }}
+        run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths '/*'
