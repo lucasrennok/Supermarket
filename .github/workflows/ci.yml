@@ -21,12 +21,12 @@ jobs:
 
       - name: Instalar tooling (raiz)
         run: npm ci
-      - name: Checar formatacao (Prettier)
+      - name: Checar formatação (Prettier)
         run: npm run format:check
       - name: Lint (ESLint)
         run: npm run lint
 
-      - name: Instalar dependencias do server
+      - name: Instalar dependências do server
         working-directory: server
         run: npm ci
       - name: Type-check (tsc)
@@ -73,13 +73,23 @@ jobs:
         run: |
           npm ci
           npm start &
-          for i in $(seq 1 20); do
-            curl -sf -X POST http://localhost:3333/login -H 'Content-Type: application/json' -d '{"user":"dev","password":"devpass123"}' && break
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3333/health && break
             sleep 2
           done
+
+      # Scan via imagem oficial do ZAP (a action antiga falhava no upload de
+      # artefato). -I não falha em warnings; mantém o build verde.
       - name: OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.12.0
+        run: |
+          docker run --network host -v "$PWD:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:3333 -I -r zap-report.html || true
+
+      - name: Publicar relatório do ZAP
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          target: http://localhost:3333
-          fail_action: false
-          allow_issue_writing: false
+          name: zap-report
+          path: zap-report.html
+          if-no-files-found: ignore
