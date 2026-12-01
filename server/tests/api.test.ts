@@ -102,4 +102,10 @@ describe('RBAC e segurança', () => {
       .query({ filter: 'all', textSearch: '', order: 'desc', columnOrder: 'id' });
     expect(res.body.error).toBe(2);
   });
+
+  it('health check é público e responde ok', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+  });
 });
