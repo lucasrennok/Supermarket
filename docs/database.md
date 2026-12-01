@@ -1,0 +1,81 @@
+# Banco de dados
+
+## Estratégia
+
+- **Desenvolvimento:** SQLite (arquivo local, zero configuração).
+- **Produção:** PostgreSQL.
+
+O mesmo código atende os dois graças ao **Knex**. A seleção do driver é feita por
+`DB_CLIENT` em `server/src/database/connections.ts`.
+
+As migrations em `server/src/database/migrations/` versionam o esquema e são
+aplicadas no bootstrap (dev) ou no deploy (prod).
+
+## Esquema
+
+### `user`
+
+| Coluna      | Tipo  | Observações              |
+| ----------- | ----- | ------------------------ |
+| `username`  | texto | **PK**                   |
+| `name`      | texto |                          |
+| `email`     | texto | único                    |
+| `password`  | texto | hash bcrypt              |
+| `phone`     | texto | único                    |
+| `type`      | texto | `user` / `admin` / `dev` |
+| `image_url` | texto |                          |
+
+### `category`
+
+| Coluna        | Tipo  | Observações |
+| ------------- | ----- | ----------- |
+| `name`        | texto | **PK**      |
+| `description` | texto |             |
+
+### `product`
+
+| Coluna        | Tipo    | Observações              |
+| ------------- | ------- | ------------------------ |
+| `id`          | inteiro | **PK**, auto-incremento  |
+| `name`        | texto   |                          |
+| `description` | texto   |                          |
+| `image_url`   | texto   |                          |
+| `category`    | texto   | **FK** → `category.name` |
+
+### `offer`
+
+| Coluna          | Tipo    | Observações                     |
+| --------------- | ------- | ------------------------------- |
+| `id`            | inteiro | **PK**, auto-incremento         |
+| `price`         | decimal |                                 |
+| `quantity`      | inteiro |                                 |
+| `product_id`    | inteiro | **FK** → `product.id`           |
+| `quantity_type` | texto   | enum: `kg`, `un`, `g`           |
+| `provider`      | texto   | **FK** → `user.username` (dono) |
+| `status`        | texto   |                                 |
+
+### `history`
+
+| Coluna       | Tipo     | Observações             |
+| ------------ | -------- | ----------------------- |
+| `id`         | inteiro  | **PK**, auto-incremento |
+| `created_at` | datetime |                         |
+| `username`   | texto    | quem executou           |
+| `action`     | texto    | descrição da ação       |
+
+## Relacionamentos
+
+```
+user (1) ──< offer (provider)
+category (1) ──< product ──< offer
+```
+
+## Migrations
+
+Ordem de aplicação:
+
+1. `00_create_user`
+2. `01_create_category`
+3. `02_create_product`
+4. `03_create_offer`
+5. `04_create_history`
