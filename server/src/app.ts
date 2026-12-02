@@ -4,7 +4,15 @@ import routes from './routes';
 
 // App Express isolado do listen() — assim os testes podem importá-lo direto.
 const app = express();
-app.use(cors());
+
+// CORS: em produção, defina CORS_ORIGIN com a(s) URL(s) do front, separadas por
+// vírgula (ex.: https://dxxxx.cloudfront.net). Sem a variável, aceita qualquer
+// origem — conveniente em desenvolvimento.
+const corsOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({ origin: corsOrigins.length > 0 ? corsOrigins : true }));
 app.use(express.urlencoded({ limit: '20mb', extended: true }));
 app.use(express.json({ limit: '20mb' }));
 
