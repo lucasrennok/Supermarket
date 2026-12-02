@@ -21,5 +21,8 @@
   "lint-staged": {
     "*.{ts,tsx,js,json,css,md}": "prettier --write",
     "server/src/**/*.ts": "eslint --fix"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
