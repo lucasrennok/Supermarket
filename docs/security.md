@@ -57,5 +57,6 @@ Resumo das medidas de segurança adotadas e das correções feitas no código le
 
 - Definir um `JWT_SECRET` forte e único por ambiente.
 - Servir sempre sob HTTPS.
-- Restringir o CORS às origens conhecidas do frontend.
+- Definir `CORS_ORIGIN` com a URL do front (o deploy já faz isso a partir do
+  secret `FRONT_URL`), para que só ele possa chamar a API pelo navegador.
 - Rotacionar segredos e credenciais do banco periodicamente.
