@@ -7,7 +7,7 @@ export default tseslint.config(
       '**/build/**',
       '**/dist/**',
       '**/coverage/**',
-      // o front (CRA) tem o próprio ESLint (react-app)
+      // o front (Vite) tem o próprio lint (oxlint)
       'web/**',
     ],
   },

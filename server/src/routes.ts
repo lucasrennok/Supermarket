@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import UserController from './controllers/UserController';
 import CategoryController from './controllers/CategoryController';
 import ProductController from './controllers/ProductController';
@@ -7,6 +7,12 @@ import HistoryController from './controllers/HistoryController';
 import { authMiddleware } from './auth';
 
 const routes = express.Router();
+
+// Express 4 não captura erros de handlers assíncronos: sem isto, um erro de
+// banco vira "unhandled rejection" e derruba o processo inteiro da API.
+type Handler = (req: Request, res: Response, next: NextFunction) => unknown;
+const h = (fn: Handler) => (req: Request, res: Response, next: NextFunction) =>
+  Promise.resolve(fn(req, res, next)).catch(next);
 const userController = new UserController();
 const categoryController = new CategoryController();
 const productController = new ProductController();
@@ -14,32 +20,32 @@ const offerController = new OfferController();
 const historyController = new HistoryController();
 
 // ---- Públicas ----
-routes.post('/login', userController.login);
-routes.post('/register', userController.register); // faz a checagem de dev internamente
-routes.get('/getallcategory', categoryController.get);
-routes.get('/getcategory', categoryController.getAllCategoriesData);
-routes.get('/getoffer', offerController.getAllOffersData);
+routes.post('/login', h(userController.login));
+routes.post('/register', h(userController.register)); // faz a checagem de dev internamente
+routes.get('/getallcategory', h(categoryController.get));
+routes.get('/getcategory', h(categoryController.getAllCategoriesData));
+routes.get('/getoffer', h(offerController.getAllOffersData));
 
 // ---- Protegidas (exigem token) ----
-routes.use(authMiddleware);
+routes.use(h(authMiddleware));
 
-routes.post('/createcategory', categoryController.create);
-routes.post('/altercategory', categoryController.alterCategory);
-routes.delete('/deletecategory', categoryController.deleteCategory);
+routes.post('/createcategory', h(categoryController.create));
+routes.post('/altercategory', h(categoryController.alterCategory));
+routes.delete('/deletecategory', h(categoryController.deleteCategory));
 
-routes.get('/getuser', userController.getAllUsersData);
-routes.post('/alteruser', userController.alterUser);
-routes.delete('/deleteuser', userController.deleteUser);
+routes.get('/getuser', h(userController.getAllUsersData));
+routes.post('/alteruser', h(userController.alterUser));
+routes.delete('/deleteuser', h(userController.deleteUser));
 
-routes.get('/getproduct', productController.getAllProductsData);
-routes.post('/createproduct', productController.create);
-routes.post('/alterproduct', productController.alterProduct);
-routes.delete('/deleteproduct', productController.deleteProduct);
+routes.get('/getproduct', h(productController.getAllProductsData));
+routes.post('/createproduct', h(productController.create));
+routes.post('/alterproduct', h(productController.alterProduct));
+routes.delete('/deleteproduct', h(productController.deleteProduct));
 
-routes.post('/createoffer', offerController.create);
-routes.post('/alteroffer', offerController.alterOffer);
-routes.delete('/deleteoffer', offerController.deleteOffer);
+routes.post('/createoffer', h(offerController.create));
+routes.post('/alteroffer', h(offerController.alterOffer));
+routes.delete('/deleteoffer', h(offerController.deleteOffer));
 
-routes.get('/gethistory', historyController.getHistory);
+routes.get('/gethistory', h(historyController.getHistory));
 
 export default routes;

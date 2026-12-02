@@ -2,8 +2,20 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import db from './database/connections';
 
+// Compatibilidade: versões antigas gravavam o nome da migration com a
+// extensão (.ts/.js). Remove a extensão para casar com o formato atual.
+export async function normalizeMigrationNames() {
+  if (!(await db.schema.hasTable('knex_migrations'))) return;
+  for (const ext of ['.ts', '.js']) {
+    await db('knex_migrations')
+      .where('name', 'like', '%' + ext)
+      .update({ name: db.raw('substr(name, 1, length(name) - 3)') });
+  }
+}
+
 // Aplica as migrations pendentes.
 export async function migrate() {
+  await normalizeMigrationNames();
   await db.migrate.latest();
 }
 

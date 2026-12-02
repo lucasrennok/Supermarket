@@ -1,6 +1,9 @@
 node_modules
 dist
 coverage
+*.sqlite
 .env
-src/database/database.sqlite
-tests
+.env.*
+!.env.example
+Dockerfile
+.dockerignore

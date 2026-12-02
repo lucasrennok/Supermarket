@@ -27,6 +27,23 @@ Resumo das medidas de segurança adotadas e das correções feitas no código le
 | **Escalonamento de privilégio** (mass-assignment) | Alteração de campos sensíveis (ex.: `type`) restrita a `dev` e limitada por _whitelist_.          |
 | **Credenciais hardcoded** (CWE-798)               | Removidas; segredos e seed via variáveis de ambiente.                                             |
 
+## Robustez e compatibilidade entre bancos
+
+| Problema                                              | Correção                                                                                                               |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Busca derrubava a API no PostgreSQL** (DoS anônimo) | Busca portável `LOWER(CAST(coluna AS TEXT)) LIKE ?` — funciona em SQLite e PostgreSQL, inclusive em colunas numéricas. |
+| **Erro assíncrono derrubava o processo**              | Todas as rotas encaminham erros para um tratador global, que responde 500 genérico (sem vazar SQL ou stack trace).     |
+| **Ids não numéricos geravam erro de banco**           | Validação de ids (`400 Id inválido`) antes de consultar o banco.                                                       |
+
+## Supply chain
+
+- O `server/.npmrc` usa `ignore-scripts=true`: scripts de instalação de
+  dependências (`postinstall` etc.) não são executados. Bloqueia uma classe
+  comum de ataque via pacotes maliciosos — e o `better-sqlite3` v13 já traz os
+  binários pré-compilados, então nada precisa ser compilado.
+- Imagens Docker com usuário sem privilégio (`node` na API,
+  `nginx-unprivileged` no front) e cabeçalhos de segurança no nginx.
+
 ## Boas práticas no pipeline
 
 - **SAST** — Semgrep com regras customizadas (`.semgrep.yml`): proíbe `eval`,
@@ -40,5 +57,6 @@ Resumo das medidas de segurança adotadas e das correções feitas no código le
 
 - Definir um `JWT_SECRET` forte e único por ambiente.
 - Servir sempre sob HTTPS.
-- Restringir o CORS às origens conhecidas do frontend.
+- Definir `CORS_ORIGIN` com a URL do front (o deploy já faz isso a partir do
+  secret `FRONT_URL`), para que só ele possa chamar a API pelo navegador.
 - Rotacionar segredos e credenciais do banco periodicamente.

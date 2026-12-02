@@ -1,5 +1,11 @@
-# Sobe a API já com PostgreSQL (igual a produção) para teste local.
-# Para desenvolvimento normal, use SQLite rodando o server direto (npm start).
+# Sobe o sistema completo (PostgreSQL + API + front) sem precisar de Node
+# instalado na máquina — só Docker. Os segredos abaixo são apenas para uso
+# LOCAL; em produção eles vêm dos secrets do deploy.
+#
+#   docker compose up --build
+#
+#   Front: http://localhost:3000
+#   API:   http://localhost:3333
 services:
   db:
     image: postgres:16-alpine
@@ -7,10 +13,13 @@ services:
       POSTGRES_USER: supermarket
       POSTGRES_PASSWORD: supermarket
       POSTGRES_DB: supermarket
-    ports:
-      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U supermarket -d supermarket']
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   api:
     build: ./server
@@ -28,7 +37,20 @@ services:
     ports:
       - '3333:3333'
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:3333
+    ports:
+      - '3000:8080'
+    depends_on:
+      - api
+    restart: unless-stopped
 
 volumes:
   pgdata:

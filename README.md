@@ -7,6 +7,9 @@ controle de acesso por papel; frontend em React + TypeScript (Vite).
 > SQLite é usado **apenas em desenvolvimento**. Em produção o banco é
 > **PostgreSQL**. A troca é feita por variável de ambiente, sem mudar o código.
 
+**Requisitos:** só **Docker** para rodar tudo (recomendado — não precisa
+instalar Node). Para rodar sem Docker: **Node.js 26 LTS**.
+
 ---
 
 ## Índice
@@ -14,8 +17,8 @@ controle de acesso por papel; frontend em React + TypeScript (Vite).
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
 - [Pré-requisitos](#pré-requisitos)
-- [Como rodar (desenvolvimento)](#como-rodar-desenvolvimento)
-- [Como rodar com Docker](#como-rodar-com-docker)
+- [Como rodar com Docker (recomendado)](#como-rodar-com-docker-recomendado)
+- [Como rodar sem Docker (desenvolvimento)](#como-rodar-sem-docker-desenvolvimento)
 - [Variáveis de ambiente](#variáveis-de-ambiente)
 - [Scripts](#scripts)
 - [Testes e qualidade](#testes-e-qualidade)
@@ -67,13 +70,37 @@ controle de acesso por papel; frontend em React + TypeScript (Vite).
 
 ## Pré-requisitos
 
-- Node.js 20+
-- npm 10+
-- (opcional) Docker e Docker Compose
+**Opção 1 — Docker (recomendado):** só o Docker com Docker Compose. Não
+precisa instalar Node nem banco: as imagens já trazem **Node.js 26** e
+**PostgreSQL**.
 
-## Como rodar (desenvolvimento)
+**Opção 2 — sem Docker:** **Node.js 26 (LTS)** e npm. A versão está fixada no
+`.nvmrc` (com nvm, basta `nvm use`) e no campo `engines` dos `package.json`.
 
-### 1. Backend
+## Como rodar com Docker (recomendado)
+
+Sobe o sistema completo — PostgreSQL + API + front — com um comando:
+
+```bash
+docker compose up --build
+```
+
+| Serviço | Endereço                |
+| ------- | ----------------------- |
+| Front   | <http://localhost:3000> |
+| API     | <http://localhost:3333> |
+
+Login inicial: usuário `developer`, senha `troque-esta-senha` (definidos no
+`docker-compose.yml` — troque antes de usar fora da sua máquina).
+
+Para parar: `docker compose down` (com `-v` apaga também os dados do banco).
+
+## Como rodar sem Docker (desenvolvimento)
+
+Requer **Node.js 26**. Usa SQLite, sem precisar de banco instalado. Use dois
+terminais, ambos começando na raiz do projeto.
+
+### 1. Backend (terminal 1)
 
 ```bash
 cd server
@@ -86,7 +113,7 @@ Na primeira execução são aplicadas as migrations e criado um usuário `dev`
 (credenciais vindas de `DEV_USERNAME`/`DEV_PASSWORD`, ou geradas e impressas no
 log).
 
-### 2. Frontend
+### 2. Frontend (terminal 2)
 
 ```bash
 cd web
@@ -95,32 +122,24 @@ cp .env.example .env     # VITE_API_URL=http://localhost:3333
 npm run dev              # sobe em http://localhost:3000
 ```
 
-Acesse `http://localhost:3000`, faça login com o usuário `dev` e explore.
-
-## Como rodar com Docker
-
-Sobe API + PostgreSQL já conectados:
-
-```bash
-docker compose up --build
-```
-
-A API fica em `http://localhost:3333` usando o PostgreSQL do compose
-(`DB_CLIENT=pg`). Variáveis podem ser ajustadas no `docker-compose.yml`.
+Acesse `http://localhost:3000` e faça login com o `DEV_USERNAME`/`DEV_PASSWORD`
+do `server/.env`.
 
 ## Variáveis de ambiente
 
 ### Backend (`server/.env`)
 
-| Variável       | Descrição                                   | Padrão (dev)   |
-| -------------- | ------------------------------------------- | -------------- |
-| `DB_CLIENT`    | `sqlite` (dev) ou `pg` (prod)               | `sqlite`       |
-| `SQLITE_FILE`  | Caminho do arquivo SQLite (quando `sqlite`) | `./dev.sqlite` |
-| `DATABASE_URL` | String de conexão PostgreSQL (quando `pg`)  | —              |
-| `JWT_SECRET`   | Segredo de assinatura do JWT (**troque!**)  | —              |
-| `DEV_USERNAME` | Usuário do seed de desenvolvimento          | `dev`          |
-| `DEV_PASSWORD` | Senha do seed de desenvolvimento            | (gerada)       |
-| `PORT`         | Porta da API                                | `3333`         |
+| Variável                                                  | Descrição                                                                         | Padrão                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------ |
+| `DB_CLIENT`                                               | `sqlite` (dev) ou `pg` (PostgreSQL)                                               | `sqlite`                       |
+| `SQLITE_FILE`                                             | Arquivo do SQLite (quando `sqlite`)                                               | `src/database/database.sqlite` |
+| `DATABASE_URL`                                            | Conexão PostgreSQL, ex.: `postgres://user:senha@host:5432/db?sslmode=require`     | —                              |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Alternativa à `DATABASE_URL` (usada no `docker-compose.yml`)                      | —                              |
+| `JWT_SECRET`                                              | Segredo de assinatura do JWT (**troque!**)                                        | —                              |
+| `DEV_USERNAME`                                            | Usuário administrador criado na primeira execução                                 | `developer`                    |
+| `DEV_PASSWORD`                                            | Senha desse usuário (vazia: é gerada e mostrada no log)                           | —                              |
+| `CORS_ORIGIN`                                             | URL(s) do front autorizadas, separadas por vírgula. Vazia: aceita qualquer origem | — (use em produção)            |
+| `PORT`                                                    | Porta da API                                                                      | `3333`                         |
 
 ### Frontend (`web/.env`)
 
@@ -159,19 +178,23 @@ No `web/`:
 ## Testes e qualidade
 
 - **Testes de API** cobrindo login, bloqueio de acesso não autenticado (401),
-  RBAC, bloqueio de escalonamento de privilégio, rejeição de SQL injection e o
-  catálogo público.
+  RBAC, bloqueio de escalonamento de privilégio, rejeição de SQL injection,
+  catálogo público, busca e validação de entradas. A suíte roda **em SQLite e em
+  PostgreSQL** (`TEST_DB_CLIENT=pg`), garantindo o mesmo comportamento em dev e
+  em produção.
 - **Lint/format** com ESLint + Prettier, **hooks** com Husky e `lint-staged`.
 - **SAST** com Semgrep (regras customizadas em `.semgrep.yml`).
 
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) — roda em push na `dev` e em PR para a
-  `master`: lint, format, typecheck, testes com cobertura, SAST (Semgrep) e DAST
-  (OWASP ZAP).
+  `master`: lint, format, typecheck, testes com cobertura (SQLite e
+  PostgreSQL), build das imagens Docker subindo o sistema completo, SAST
+  (Semgrep) e DAST (OWASP ZAP).
 - **Deploy** (`.github/workflows/deploy.yml`) — manual (`workflow_dispatch`),
-  com ambientes `dev`/`prod`, publicando a API (ECR/EC2) e o front (S3 +
-  CloudFront). Veja [`docs/deploy.md`](docs/deploy.md).
+  com ambientes `dev`/`prod`, publicando a API (ECR/EC2 atrás do CloudFront,
+  banco no RDS) e o front (S3 + CloudFront). **Passo a passo completo da
+  infraestrutura ao primeiro deploy em [`docs/deploy.md`](docs/deploy.md).**
 
 ### Branches
 
@@ -187,7 +210,7 @@ Na pasta [`docs/`](docs/):
 - [`api.md`](docs/api.md) — endpoints, parâmetros e respostas.
 - [`database.md`](docs/database.md) — esquema e migrations.
 - [`security.md`](docs/security.md) — medidas de segurança adotadas.
-- [`deploy.md`](docs/deploy.md) — pipeline de deploy na AWS.
+- [`deploy.md`](docs/deploy.md) — passo a passo do deploy na AWS.
 
 ## Estrutura de pastas
 

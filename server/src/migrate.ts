@@ -1,12 +1,14 @@
 import db from './database/connections';
+import { migrate, normalizeMigrationNames } from './bootstrap';
 
 (async () => {
   try {
     if (process.argv[2] === 'rollback') {
+      await normalizeMigrationNames();
       await db.migrate.rollback();
       console.log('Rollback concluído.');
     } else {
-      await db.migrate.latest();
+      await migrate();
       console.log('Migrations aplicadas.');
     }
   } catch (err) {

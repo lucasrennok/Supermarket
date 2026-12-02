@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import db from '../database/connections';
+import { whereContains } from '../database/search';
 import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
 const HISTORY_COLUMNS = ['id', 'created_at', 'username', 'action'];
@@ -19,12 +20,12 @@ export default class HistoryController {
     let q = db('history');
     if (filter === 'all') {
       q = q.where((b) => {
-        HISTORY_COLUMNS.forEach((c) => b.orWhere(c, 'like', '%' + textSearch + '%'));
+        HISTORY_COLUMNS.forEach((c) => whereContains(b, c, textSearch, true));
       });
     } else {
       const fcol = validColumn(filter, HISTORY_COLUMNS);
       if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
-      q = q.where(fcol, 'like', '%' + textSearch + '%');
+      q = whereContains(q, fcol, textSearch);
     }
 
     const rows = await q.orderBy(col, ord);

@@ -1,7 +1,9 @@
 name: Deploy (manual)
 
 # Deploy MANUAL: dispare pela aba Actions escolhendo o ambiente.
-# A branch dev faz deploy no ambiente de desenvolvimento; a master, em producao.
+#   dev  -> normalmente a partir da branch dev
+#   prod -> SOMENTE a partir da branch master (verificado abaixo)
+# Passo a passo completo da infraestrutura: docs/deploy.md
 on:
   workflow_dispatch:
     inputs:
@@ -13,18 +15,61 @@ on:
 
 permissions:
   contents: read
+  id-token: write # login na AWS via OIDC, sem chaves de acesso guardadas no GitHub
+
+# Nunca roda dois deploys do mesmo ambiente ao mesmo tempo.
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Build da imagem e deploy na AWS
+    name: Deploy (${{ inputs.environment }})
     runs-on: ubuntu-latest
     # Usa os secrets do GitHub Environment correspondente (dev ou prod).
     environment: ${{ inputs.environment }}
     steps:
+      - name: Produção só a partir da master
+        if: inputs.environment == 'prod' && github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Deploy em prod só pode ser feito a partir da master (atual: ${{ github.ref_name }})."
+          exit 1
+
+      - name: Conferir configuração do ambiente
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          DEV_USERNAME: ${{ secrets.DEV_USERNAME }}
+          DEV_PASSWORD: ${{ secrets.DEV_PASSWORD }}
+          API_URL: ${{ secrets.API_URL }}
+          FRONT_URL: ${{ secrets.FRONT_URL }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          CLOUDFRONT_DIST_ID: ${{ secrets.CLOUDFRONT_DIST_ID }}
+        run: |
+          missing=""
+          for name in AWS_REGION AWS_DEPLOY_ROLE_ARN ECR_REPOSITORY EC2_HOST EC2_USER EC2_SSH_KEY \
+                      DATABASE_URL JWT_SECRET DEV_USERNAME DEV_PASSWORD API_URL FRONT_URL S3_BUCKET CLOUDFRONT_DIST_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets faltando no environment '${{ inputs.environment }}':$missing (veja docs/deploy.md)"
+            exit 1
+          fi
+          # O front é servido em HTTPS (CloudFront): chamar a API em http:// é
+          # bloqueado pelo navegador (mixed content).
+          case "$API_URL" in https://*) ;; *) echo "::error::API_URL precisa começar com https://"; exit 1 ;; esac
+          case "$FRONT_URL" in https://*) ;; *) echo "::error::FRONT_URL precisa começar com https://"; exit 1 ;; esac
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Configurar credenciais AWS
-        uses: aws-actions/configure-aws-credentials@v4
+      - name: Configurar credenciais AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-region: ${{ secrets.AWS_REGION }}
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
@@ -32,7 +77,7 @@ jobs:
       # ---- API: imagem Docker -> Amazon ECR ----
       - name: Login no Amazon ECR
         id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
       - name: Build e push da imagem da API
         env:
@@ -44,30 +89,52 @@ jobs:
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
-      # ---- API: roda a imagem na instancia EC2 (via SSH) ----
+      # ---- API: roda a imagem na instância EC2 (via SSH) ----
+      # Os secrets chegam como variáveis de ambiente (envs) e vão para um arquivo
+      # com permissão 600 — não aparecem no texto do script nem no `ps`.
       - name: Deploy da API na EC2
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          IMAGE: ${{ env.IMAGE }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          DEV_USERNAME: ${{ secrets.DEV_USERNAME }}
+          DEV_PASSWORD: ${{ secrets.DEV_PASSWORD }}
+          CORS_ORIGIN: ${{ secrets.FRONT_URL }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          envs: IMAGE,REGISTRY,AWS_REGION,DATABASE_URL,JWT_SECRET,DEV_USERNAME,DEV_PASSWORD,CORS_ORIGIN
           script: |
-            aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.ecr.outputs.registry }}
-            docker pull ${{ env.IMAGE }}
-            docker stop supermarket-api || true
-            docker rm supermarket-api || true
+            set -e
+            mkdir -p ~/supermarket && chmod 700 ~/supermarket
+            # CAs oficiais do RDS: permitem conexão TLS verificada (sslmode=require).
+            curl -sSf -o ~/supermarket/rds-ca.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+            umask 077
+            printf 'DB_CLIENT=pg\nDATABASE_URL=%s\nJWT_SECRET=%s\nDEV_USERNAME=%s\nDEV_PASSWORD=%s\nCORS_ORIGIN=%s\nNODE_EXTRA_CA_CERTS=/certs/rds-ca.pem\n' \
+              "$DATABASE_URL" "$JWT_SECRET" "$DEV_USERNAME" "$DEV_PASSWORD" "$CORS_ORIGIN" > ~/supermarket/api.env
+            aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+            docker pull "$IMAGE"
+            docker rm -f supermarket-api 2>/dev/null || true
             docker run -d --name supermarket-api --restart unless-stopped -p 3333:3333 \
-              -e DB_CLIENT=pg \
-              -e DATABASE_URL='${{ secrets.DATABASE_URL }}' \
-              -e JWT_SECRET='${{ secrets.JWT_SECRET }}' \
-              -e DEV_USERNAME='${{ secrets.DEV_USERNAME }}' \
-              -e DEV_PASSWORD='${{ secrets.DEV_PASSWORD }}' \
-              ${{ env.IMAGE }}
+              --env-file ~/supermarket/api.env \
+              -v ~/supermarket/rds-ca.pem:/certs/rds-ca.pem:ro \
+              "$IMAGE"
+            docker image prune -f >/dev/null
+            # Só considera o deploy concluído quando a API responde.
+            for i in $(seq 1 30); do
+              if curl -sf http://localhost:3333/health >/dev/null; then echo "API no ar."; exit 0; fi
+              sleep 2
+            done
+            echo "A API não respondeu. Últimos logs:"; docker logs --tail 50 supermarket-api; exit 1
 
-      # ---- Front: build estatico -> S3 (+ invalidacao do CloudFront) ----
+      # ---- Front: build estático -> S3 (+ invalidação do CloudFront) ----
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 26
       - name: Build do front
         working-directory: web
         env:
@@ -76,7 +143,15 @@ jobs:
           npm ci
           npm run build
       - name: Enviar front para o S3
-        run: aws s3 sync web/build "s3://${{ secrets.S3_BUCKET }}" --delete
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+        run: |
+          # Arquivos com hash no nome: cache longo. index.html: sem cache, para
+          # o navegador sempre pegar a versão nova.
+          aws s3 sync web/build "s3://$S3_BUCKET" --delete --exclude index.html \
+            --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp web/build/index.html "s3://$S3_BUCKET/index.html" --cache-control "no-cache"
       - name: Invalidar cache do CloudFront
-        if: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID != '' }}
-        run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths '/*'
+        env:
+          DIST_ID: ${{ secrets.CLOUDFRONT_DIST_ID }}
+        run: aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths '/*'

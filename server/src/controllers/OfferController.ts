@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import db from '../database/connections';
+import { whereContains, toId } from '../database/search';
 import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
 const OFFER_COLUMNS = [
@@ -23,19 +24,20 @@ export default class OfferController {
     const ord = safeOrder(order);
 
     if (exact === 'true') {
-      const rows = await db('offer').where('offer.id', '=', String(textSearch));
+      const id = toId(textSearch);
+      const rows = id === null ? [] : await db('offer').where('offer.id', '=', id);
       return response.status(201).json({ error: 0, pk: 'id', offer: rows });
     }
 
     let q = db('offer');
     if (filter === 'all') {
       q = q.where((b) => {
-        OFFER_COLUMNS.forEach((c) => b.orWhere('offer.' + c, 'like', '%' + textSearch + '%'));
+        OFFER_COLUMNS.forEach((c) => whereContains(b, 'offer.' + c, textSearch, true));
       });
     } else {
       const fcol = validColumn(filter, OFFER_COLUMNS);
       if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
-      q = q.where('offer.' + fcol, 'like', '%' + textSearch + '%');
+      q = whereContains(q, 'offer.' + fcol, textSearch);
     }
 
     const rows = await q.orderBy(col, ord);
@@ -56,7 +58,10 @@ export default class OfferController {
       return response.status(400).send();
     }
 
-    const products = await db('product').where('id', '=', productId);
+    if (toId(productId) === null) {
+      return response.status(400).json({ error: 1, message: 'Produto inválido.' });
+    }
+    const products = await db('product').where('id', '=', toId(productId));
     if (products.length === 0) return response.status(200).json({ error: 1 });
 
     const trx = await db.transaction();
@@ -89,7 +94,9 @@ export default class OfferController {
       return response.status(400).json({ error: 'Campo não editável.' });
     }
 
-    const offers = await db('offer').where('id', '=', valuePk);
+    const id = toId(valuePk);
+    if (id === null) return response.status(400).json({ error: 1, message: 'Id inválido.' });
+    const offers = await db('offer').where('id', '=', id);
     if (offers.length === 0) return response.status(200).json({ error: 1 });
 
     const isOwner = offers[0].provider === me.username;
@@ -106,7 +113,7 @@ export default class OfferController {
     const trx = await db.transaction();
     try {
       await trx('offer')
-        .where('id', '=', valuePk)
+        .where('id', '=', id)
         .update({ [change]: valueChange });
       await trx('history').insert({
         username: me.username,
@@ -124,15 +131,16 @@ export default class OfferController {
   async deleteOffer(request: Request, response: Response) {
     const me = currentUser(request);
     const { pktodel } = request.query;
-    if (pktodel === undefined) return response.status(400).send();
+    const id = toId(pktodel);
+    if (id === null) return response.status(400).json({ error: 1, message: 'Id inválido.' });
 
-    const offers = await db('offer').where('id', '=', String(pktodel));
+    const offers = await db('offer').where('id', '=', id);
     if (offers.length === 0) return response.status(200).json({ error: 1 });
 
     const isOwner = offers[0].provider === me.username;
     if (me.type === 'user' && !isOwner) return response.status(200).json({ error: 2 });
 
-    await db('offer').where('id', '=', String(pktodel)).del();
+    await db('offer').where('id', '=', id).del();
     await db('history').insert({ username: me.username, action: 'DEL OFFER ' + pktodel });
 
     return response.status(201).json({ error: 0 });
