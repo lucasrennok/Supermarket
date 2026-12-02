@@ -1,4 +1,5 @@
 import knex, { Knex } from 'knex';
+import fs from 'fs';
 import path from 'path';
 
 /**
@@ -30,12 +31,28 @@ const base: Knex.Config = usePostgres
       useNullAsDefault: true,
     };
 
-const db = knex({
-  ...base,
-  migrations: {
-    directory: path.resolve(__dirname, 'migrations'),
-    loadExtensions: ['.ts', '.js'],
+/**
+ * Migrations registradas SEM extensão no banco ("00_create_user", e não
+ * "00_create_user.ts"/".js"). Assim o mesmo banco funciona tanto rodando em
+ * TypeScript (dev/testes) quanto compilado em JavaScript (Docker/produção).
+ */
+const MIGRATIONS_DIR = path.resolve(__dirname, 'migrations');
+const migrationSource: Knex.MigrationSource<string> = {
+  async getMigrations() {
+    return fs
+      .readdirSync(MIGRATIONS_DIR)
+      .filter((f) => /\.(ts|js)$/.test(f) && !f.endsWith('.d.ts'))
+      .sort();
   },
-});
+  getMigrationName(file) {
+    return file.replace(/\.(ts|js)$/, '');
+  },
+  getMigration(file) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require(path.join(MIGRATIONS_DIR, file));
+  },
+};
+
+const db = knex({ ...base, migrations: { migrationSource } });
 
 export default db;
