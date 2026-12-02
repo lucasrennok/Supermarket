@@ -79,3 +79,16 @@ Ordem de aplicação:
 3. `02_create_product`
 4. `03_create_offer`
 5. `04_create_history`
+
+As migrations são registradas no banco **sem extensão** (`00_create_user`), de
+modo que o mesmo banco funciona rodando em TypeScript (dev/testes) ou compilado
+em JavaScript (Docker/produção). Bancos antigos, que gravavam `.ts`/`.js`, são
+normalizados automaticamente na inicialização.
+
+## Testes nos dois bancos
+
+```bash
+npm test                                   # SQLite (padrão)
+TEST_DB_CLIENT=pg DB_HOST=localhost DB_PORT=5432 \
+  DB_USER=... DB_PASSWORD=... DB_NAME=... npm test   # PostgreSQL
+```

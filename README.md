@@ -7,6 +7,9 @@ controle de acesso por papel; frontend em React + TypeScript (Vite).
 > SQLite é usado **apenas em desenvolvimento**. Em produção o banco é
 > **PostgreSQL**. A troca é feita por variável de ambiente, sem mudar o código.
 
+**Requisitos:** só **Docker** para rodar tudo (recomendado — não precisa
+instalar Node). Para rodar sem Docker: **Node.js 26 LTS**.
+
 ---
 
 ## Índice
@@ -14,8 +17,8 @@ controle de acesso por papel; frontend em React + TypeScript (Vite).
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
 - [Pré-requisitos](#pré-requisitos)
-- [Como rodar (desenvolvimento)](#como-rodar-desenvolvimento)
-- [Como rodar com Docker](#como-rodar-com-docker)
+- [Como rodar com Docker (recomendado)](#como-rodar-com-docker-recomendado)
+- [Como rodar sem Docker (desenvolvimento)](#como-rodar-sem-docker-desenvolvimento)
 - [Variáveis de ambiente](#variáveis-de-ambiente)
 - [Scripts](#scripts)
 - [Testes e qualidade](#testes-e-qualidade)
@@ -67,11 +70,34 @@ controle de acesso por papel; frontend em React + TypeScript (Vite).
 
 ## Pré-requisitos
 
-- Node.js 20+
-- npm 10+
-- (opcional) Docker e Docker Compose
+**Opção 1 — Docker (recomendado):** só o Docker com Docker Compose. Não
+precisa instalar Node nem banco: as imagens já trazem **Node.js 26** e
+**PostgreSQL**.
 
-## Como rodar (desenvolvimento)
+**Opção 2 — sem Docker:** **Node.js 26 (LTS)** e npm. A versão está fixada no
+`.nvmrc` (com nvm, basta `nvm use`) e no campo `engines` dos `package.json`.
+
+## Como rodar com Docker (recomendado)
+
+Sobe o sistema completo — PostgreSQL + API + front — com um comando:
+
+```bash
+docker compose up --build
+```
+
+| Serviço | Endereço                |
+| ------- | ----------------------- |
+| Front   | <http://localhost:3000> |
+| API     | <http://localhost:3333> |
+
+Login inicial: usuário `developer`, senha `troque-esta-senha` (definidos no
+`docker-compose.yml` — troque antes de usar fora da sua máquina).
+
+Para parar: `docker compose down` (com `-v` apaga também os dados do banco).
+
+## Como rodar sem Docker (desenvolvimento)
+
+Requer **Node.js 26**. Usa SQLite, sem precisar de banco instalado.
 
 ### 1. Backend
 
@@ -96,17 +122,6 @@ npm run dev              # sobe em http://localhost:3000
 ```
 
 Acesse `http://localhost:3000`, faça login com o usuário `dev` e explore.
-
-## Como rodar com Docker
-
-Sobe API + PostgreSQL já conectados:
-
-```bash
-docker compose up --build
-```
-
-A API fica em `http://localhost:3333` usando o PostgreSQL do compose
-(`DB_CLIENT=pg`). Variáveis podem ser ajustadas no `docker-compose.yml`.
 
 ## Variáveis de ambiente
 
@@ -159,16 +174,19 @@ No `web/`:
 ## Testes e qualidade
 
 - **Testes de API** cobrindo login, bloqueio de acesso não autenticado (401),
-  RBAC, bloqueio de escalonamento de privilégio, rejeição de SQL injection e o
-  catálogo público.
+  RBAC, bloqueio de escalonamento de privilégio, rejeição de SQL injection,
+  catálogo público, busca e validação de entradas. A suíte roda **em SQLite e em
+  PostgreSQL** (`TEST_DB_CLIENT=pg`), garantindo o mesmo comportamento em dev e
+  em produção.
 - **Lint/format** com ESLint + Prettier, **hooks** com Husky e `lint-staged`.
 - **SAST** com Semgrep (regras customizadas em `.semgrep.yml`).
 
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) — roda em push na `dev` e em PR para a
-  `master`: lint, format, typecheck, testes com cobertura, SAST (Semgrep) e DAST
-  (OWASP ZAP).
+  `master`: lint, format, typecheck, testes com cobertura (SQLite e
+  PostgreSQL), build das imagens Docker subindo o sistema completo, SAST
+  (Semgrep) e DAST (OWASP ZAP).
 - **Deploy** (`.github/workflows/deploy.yml`) — manual (`workflow_dispatch`),
   com ambientes `dev`/`prod`, publicando a API (ECR/EC2) e o front (S3 +
   CloudFront). Veja [`docs/deploy.md`](docs/deploy.md).
