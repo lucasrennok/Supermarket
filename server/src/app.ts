@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import routes from './routes';
 
@@ -18,5 +18,13 @@ app.get('/health', (_request, response) => {
 });
 
 app.use(routes);
+
+// Tratador de erros: registra o erro no servidor e devolve uma resposta
+// genérica (sem detalhes internos como SQL ou stack trace para o cliente).
+app.use((err: unknown, _request: Request, response: Response, _next: NextFunction) => {
+  console.error(err);
+  if (response.headersSent) return;
+  response.status(500).json({ error: 1, message: 'Erro interno do servidor.' });
+});
 
 export default app;

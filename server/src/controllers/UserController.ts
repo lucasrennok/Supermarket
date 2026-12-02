@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import db from '../database/connections';
+import { whereContains } from '../database/search';
 import bcrypt from 'bcryptjs';
 import {
   signToken,
@@ -113,12 +114,12 @@ export default class UserController {
 
     if (filter === 'all') {
       q = q.where((builder) => {
-        USER_COLUMNS.forEach((c) => builder.orWhere('user.' + c, 'like', '%' + textSearch + '%'));
+        USER_COLUMNS.forEach((c) => whereContains(builder, 'user.' + c, textSearch, true));
       });
     } else {
       const fcol = validColumn(filter, USER_COLUMNS);
       if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
-      q = q.where('user.' + fcol, 'like', '%' + textSearch + '%');
+      q = whereContains(q, 'user.' + fcol, textSearch);
     }
 
     const rows = await q.orderBy(col, ord);

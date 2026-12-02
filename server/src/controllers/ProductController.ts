@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import db from '../database/connections';
+import { whereContains, toId } from '../database/search';
 import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
 const PRODUCT_COLUMNS = ['id', 'name', 'description', 'image_url', 'category'];
@@ -15,19 +16,20 @@ export default class ProductController {
     const ord = safeOrder(order);
 
     if (exact === 'true') {
-      const rows = await db('product').where('product.id', '=', String(textSearch));
+      const id = toId(textSearch);
+      const rows = id === null ? [] : await db('product').where('product.id', '=', id);
       return response.status(201).json({ error: 0, pk: 'id', product: rows });
     }
 
     let q = db('product');
     if (filter === 'all') {
       q = q.where((b) => {
-        PRODUCT_COLUMNS.forEach((c) => b.orWhere('product.' + c, 'like', '%' + textSearch + '%'));
+        PRODUCT_COLUMNS.forEach((c) => whereContains(b, 'product.' + c, textSearch, true));
       });
     } else {
       const fcol = validColumn(filter, PRODUCT_COLUMNS);
       if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
-      q = q.where('product.' + fcol, 'like', '%' + textSearch + '%');
+      q = whereContains(q, 'product.' + fcol, textSearch);
     }
 
     const rows = await q.orderBy(col, ord);
@@ -70,6 +72,8 @@ export default class ProductController {
     if (valuePk === undefined || change === undefined || valueChange === undefined) {
       return response.status(400).send();
     }
+    const id = toId(valuePk);
+    if (id === null) return response.status(400).json({ error: 1, message: 'Id inválido.' });
     if (!PRODUCT_EDITABLE.includes(change)) {
       return response.status(400).json({ error: 'Campo não editável.' });
     }
@@ -83,7 +87,7 @@ export default class ProductController {
     const trx = await db.transaction();
     try {
       await trx('product')
-        .where('id', '=', valuePk)
+        .where('id', '=', id)
         .update({ [change]: valueChange });
       await trx('history').insert({
         username: me.username,
@@ -104,14 +108,15 @@ export default class ProductController {
   async deleteProduct(request: Request, response: Response) {
     const me = currentUser(request);
     const { pktodel } = request.query;
-    if (pktodel === undefined) return response.status(400).send();
+    const id = toId(pktodel);
+    if (id === null) return response.status(400).json({ error: 1, message: 'Id inválido.' });
     if (me.type !== 'admin' && me.type !== 'dev') return response.status(200).json({ error: 2 });
 
-    const target = await db('product').where('id', '=', String(pktodel));
+    const target = await db('product').where('id', '=', id);
     if (target.length === 0) return response.status(200).json({ error: 1 });
 
-    await db('product').where('id', '=', String(pktodel)).del();
-    await db('offer').where('product_id', '=', String(pktodel)).del();
+    await db('product').where('id', '=', id).del();
+    await db('offer').where('product_id', '=', id).del();
     await db('history').insert({ username: me.username, action: 'DEL PRODUCT ' + pktodel });
 
     return response.status(201).json({ error: 0 });

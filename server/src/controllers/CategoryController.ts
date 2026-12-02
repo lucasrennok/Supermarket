@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import db from '../database/connections';
+import { whereContains } from '../database/search';
 import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
 const CATEGORY_COLUMNS = ['name', 'description'];
@@ -27,12 +28,12 @@ export default class CategoryController {
     let q = db('category');
     if (filter === 'all') {
       q = q.where((b) => {
-        CATEGORY_COLUMNS.forEach((c) => b.orWhere('category.' + c, 'like', '%' + textSearch + '%'));
+        CATEGORY_COLUMNS.forEach((c) => whereContains(b, 'category.' + c, textSearch, true));
       });
     } else {
       const fcol = validColumn(filter, CATEGORY_COLUMNS);
       if (!fcol) return response.status(400).json({ error: 'Filtro inválido.' });
-      q = q.where('category.' + fcol, 'like', '%' + textSearch + '%');
+      q = whereContains(q, 'category.' + fcol, textSearch);
     }
 
     const rows = await q.orderBy(col, ord);
