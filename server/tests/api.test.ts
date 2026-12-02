@@ -10,6 +10,11 @@ async function login(user: string, password: string): Promise<string> {
 
 beforeAll(async () => {
   await migrate();
+  // No PostgreSQL o banco persiste entre execuções: começa sempre do zero.
+  if (process.env.DB_CLIENT === 'pg') {
+    await db.migrate.rollback(undefined, true);
+    await migrate();
+  }
   await seedDev();
 });
 
@@ -107,5 +112,100 @@ describe('RBAC e segurança', () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
+  });
+});
+
+describe('busca (portável SQLite/PostgreSQL)', () => {
+  let devToken: string;
+  const q = { filter: 'all', textSearch: '', order: 'asc', columnOrder: 'id' };
+
+  beforeAll(async () => {
+    devToken = await login('dev', 'devpass123');
+    const auth = { Authorization: `Bearer ${devToken}` };
+    await request(app)
+      .post('/createcategory')
+      .set(auth)
+      .send({ name: 'Hortifruti', description: 'Frutas' });
+    await request(app).post('/createproduct').set(auth).send({
+      name: 'Maçã Gala',
+      description: 'Fresca',
+      image_url: 'http://x/y.png',
+      category: 'Hortifruti',
+    });
+    await request(app)
+      .post('/createoffer')
+      .set(auth)
+      .send({ price: 8.99, quantity: 1, productId: 1, quantityType: 'kg', status: 'ativa' });
+  });
+
+  it('busca em todas as colunas inclui colunas numéricas sem erro', async () => {
+    const res = await request(app)
+      .get('/getoffer')
+      .query({ ...q, textSearch: '8.99' });
+    expect(res.status).toBe(201);
+    expect(res.body.offers.length).toBe(1);
+  });
+
+  it('busca não diferencia maiúsculas de minúsculas', async () => {
+    const res = await request(app)
+      .get('/getcategory')
+      .query({ ...q, columnOrder: 'name', textSearch: 'HORTI' });
+    expect(res.body.categories.map((c: any) => c.name)).toContain('Hortifruti');
+  });
+
+  it('busca em todas as colunas funciona em produtos, usuários e histórico', async () => {
+    const auth = { Authorization: `Bearer ${devToken}` };
+    for (const [path, key] of [
+      ['/getproduct', 'products'],
+      ['/getuser', 'users'],
+      ['/gethistory', 'history'],
+    ]) {
+      const res = await request(app)
+        .get(path)
+        .set(auth)
+        .query({ ...q, textSearch: 'a' });
+      expect(res.status).toBe(201);
+      expect(Array.isArray(res.body[key])).toBe(true);
+    }
+  });
+
+  it('busca exata por id inválido retorna lista vazia', async () => {
+    const res = await request(app)
+      .get('/getoffer')
+      .query({ ...q, exact: 'true', textSearch: 'abc' });
+    expect(res.status).toBe(201);
+    expect(res.body.offer).toEqual([]);
+  });
+});
+
+describe('validação de ids', () => {
+  let auth: Record<string, string>;
+  beforeAll(async () => {
+    auth = { Authorization: `Bearer ${await login('dev', 'devpass123')}` };
+  });
+
+  it('id inválido em exclusões retorna 400', async () => {
+    for (const path of ['/deleteoffer', '/deleteproduct']) {
+      const res = await request(app).delete(path).set(auth).query({ pktodel: 'abc' });
+      expect(res.status).toBe(400);
+    }
+  });
+
+  it('id inválido em alterações retorna 400', async () => {
+    for (const path of ['/alteroffer', '/alterproduct']) {
+      const res = await request(app)
+        .post(path)
+        .set(auth)
+        .send({ valuePk: 'abc', change: 'status', valueChange: 'x' });
+      expect(res.status).toBe(400);
+    }
+  });
+
+  it('oferta com produto inválido retorna 400', async () => {
+    const res = await request(app)
+      .post('/createoffer')
+      .set(auth)
+      .send({ price: 1, quantity: 1, productId: 'abc', quantityType: 'un', status: 'ativa' });
+    expect(res.status).toBe(400);
   });
 });
