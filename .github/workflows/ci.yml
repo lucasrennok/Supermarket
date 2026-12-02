@@ -13,11 +13,26 @@ jobs:
   quality:
     name: Lint, type-check, testes e coverage
     runs-on: ubuntu-latest
+    # PostgreSQL para rodar os testes também no banco de produção.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: supermarket
+          POSTGRES_PASSWORD: supermarket
+          POSTGRES_DB: supermarket
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supermarket"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Instalar tooling (raiz)
         run: npm ci
@@ -32,14 +47,49 @@ jobs:
       - name: Type-check (tsc)
         working-directory: server
         run: npm run typecheck
-      - name: Testes + coverage
+      - name: Testes + coverage (SQLite)
         working-directory: server
         run: npm run test:coverage
+      - name: Testes (PostgreSQL)
+        working-directory: server
+        env:
+          TEST_DB_CLIENT: pg
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: supermarket
+          DB_PASSWORD: supermarket
+          DB_NAME: supermarket
+        run: npm test
       - name: Publicar coverage
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage
           path: server/coverage/
+
+  docker:
+    name: Docker (build + compose de ponta a ponta)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Subir o sistema completo (db + api + web)
+        run: docker compose up -d --build
+      - name: Verificar API e front
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3333/health && break
+            sleep 2
+          done
+          curl -sf http://localhost:3333/health
+          curl -sf -X POST http://localhost:3333/login -H 'Content-Type: application/json' \
+            -d '{"user":"developer","password":"troque-esta-senha"}' > /dev/null
+          curl -sf http://localhost:3000/ | grep -q '<div id="root">'
+          curl -sf http://localhost:3000/app/catalogo | grep -q '<div id="root">'
+      - name: Logs (em caso de falha)
+        if: failure()
+        run: docker compose logs
+      - name: Derrubar
+        if: always()
+        run: docker compose down -v
 
   sast-semgrep:
     name: SAST (Semgrep)
@@ -62,7 +112,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 26
       - name: Instalar e subir a API (SQLite)
         working-directory: server
         env:
@@ -72,6 +122,7 @@ jobs:
           DEV_PASSWORD: devpass123
         run: |
           npm ci
+          npm run build
           npm start &
           for i in $(seq 1 30); do
             curl -sf http://localhost:3333/health && break
