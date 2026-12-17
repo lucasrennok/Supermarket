@@ -1,15 +1,30 @@
 import { useAuth } from '../auth';
 import { NavLink, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import {
+  CircleUser,
+  FolderOpen,
+  History,
+  LogOut,
+  Package,
+  ShoppingCart,
+  Tag,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import Logo from './Logo';
 
-const SECTIONS = [
-  { to: '/app/catalogo', label: '🛒 Catálogo', roles: ['user', 'admin', 'dev'] },
-  { to: '/app/ofertas', label: '🏷️ Ofertas', roles: ['user', 'admin', 'dev'] },
-  { to: '/app/produtos', label: '📦 Produtos', roles: ['admin', 'dev'] },
-  { to: '/app/categorias', label: '🗂️ Categorias', roles: ['admin', 'dev'] },
-  { to: '/app/usuarios', label: '👥 Usuários', roles: ['admin', 'dev'] },
-  { to: '/app/historico', label: '🕑 Histórico', roles: ['dev'] },
+const SECTIONS: { to: string; label: string; icon: LucideIcon; roles: string[] }[] = [
+  { to: '/app/catalogo', label: 'Catálogo', icon: ShoppingCart, roles: ['user', 'admin', 'dev'] },
+  { to: '/app/ofertas', label: 'Ofertas', icon: Tag, roles: ['user', 'admin', 'dev'] },
+  { to: '/app/produtos', label: 'Produtos', icon: Package, roles: ['admin', 'dev'] },
+  { to: '/app/categorias', label: 'Categorias', icon: FolderOpen, roles: ['admin', 'dev'] },
+  { to: '/app/usuarios', label: 'Usuários', icon: Users, roles: ['admin', 'dev'] },
+  { to: '/app/usuarios', label: 'Minha conta', icon: CircleUser, roles: ['user'] },
+  { to: '/app/historico', label: 'Histórico', icon: History, roles: ['dev'] },
 ];
+
+const TYPE_LABEL: Record<string, string> = { user: 'Usuário', admin: 'Admin', dev: 'Dev' };
 
 const TITLES: Record<string, string> = {
   catalogo: 'Catálogo',
@@ -28,25 +43,33 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <aside className="sidebar">
-        <div className="logo">🛍️ Mercado</div>
+        <div className="logo">
+          <Logo size={34} />
+          Mercado
+        </div>
         {SECTIONS.filter((s) => s.roles.includes(user?.type ?? 'user')).map((s) => (
           <NavLink
-            key={s.to}
+            key={s.to + s.label}
             to={s.to}
             className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}
           >
+            <s.icon size={18} className="nav-icon" />
             {s.label}
           </NavLink>
         ))}
       </aside>
       <div className="main">
         <header className="topbar">
-          <h2>{TITLES[section] ?? 'Mercado'}</h2>
+          <h2>
+            {section === 'usuarios' && user?.type === 'user'
+              ? 'Minha conta'
+              : (TITLES[section] ?? 'Mercado')}
+          </h2>
           <div className="who">
             <span>{user?.name || user?.username}</span>
-            <span className="badge">{user?.type}</span>
+            <span className="badge">{TYPE_LABEL[user?.type ?? 'user'] ?? user?.type}</span>
             <button className="btn btn-ghost btn-sm" onClick={logout}>
-              Sair
+              <LogOut size={14} /> Sair
             </button>
           </div>
         </header>

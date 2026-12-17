@@ -30,3 +30,20 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+/** Mensagem legível a partir da resposta da API (ou do erro do axios). */
+export function apiMessage(source: unknown, fallback: string): string {
+  const data =
+    (source as { response?: { data?: unknown } })?.response?.data ??
+    (source as { data?: unknown })?.data;
+  if (data && typeof data === 'object') {
+    const d = data as { message?: unknown; error?: unknown };
+    if (typeof d.message === 'string' && d.message) return d.message;
+    if (typeof d.error === 'string' && d.error) return d.error;
+    if (d.error === 2) return 'Você não tem permissão para fazer isso.';
+  }
+  if ((source as { response?: unknown })?.response === undefined && source instanceof Error) {
+    return 'Não consegui falar com o servidor. Ele está rodando?';
+  }
+  return fallback;
+}
