@@ -17,6 +17,8 @@ export interface Column {
   name: string;
   label: string;
   format?: (value: any, row: any) => string;
+  /** Mostra a coluna como miniatura de imagem (com ícone ou iniciais se não houver). */
+  image?: 'product' | 'avatar';
 }
 
 export interface Resource {
@@ -65,7 +67,7 @@ export const RESOURCES: Record<string, Resource> = {
     ],
     fields: [
       { name: 'name', label: 'Nome', required: true },
-      { name: 'description', label: 'Descrição', type: 'textarea', required: true },
+      { name: 'description', label: 'Descrição', type: 'textarea' },
     ],
     canManage: isStaff,
     list: (s) => list('/getcategory', 'name', s),
@@ -80,6 +82,7 @@ export const RESOURCES: Record<string, Resource> = {
     label: 'Produto',
     pk: 'id',
     columns: [
+      { name: 'image_url', label: '', image: 'product' },
       { name: 'id', label: 'ID' },
       { name: 'name', label: 'Nome' },
       { name: 'category', label: 'Categoria' },
@@ -87,9 +90,9 @@ export const RESOURCES: Record<string, Resource> = {
     ],
     fields: [
       { name: 'name', label: 'Nome', required: true },
-      { name: 'description', label: 'Descrição', type: 'textarea', required: true },
-      { name: 'image_url', label: 'URL da imagem', required: true },
       { name: 'category', label: 'Categoria', type: 'select', required: true },
+      { name: 'description', label: 'Descrição', type: 'textarea' },
+      { name: 'image_url', label: 'Imagem', type: 'image' },
     ],
     canManage: isStaff,
     list: (s) => list('/getproduct', 'id', s),
@@ -192,6 +195,7 @@ export const RESOURCES: Record<string, Resource> = {
     label: 'Usuário',
     pk: 'username',
     columns: [
+      { name: 'image_url', label: '', image: 'avatar' },
       { name: 'username', label: 'Usuário' },
       { name: 'name', label: 'Nome' },
       { name: 'email', label: 'E-mail' },
@@ -224,12 +228,9 @@ export const RESOURCES: Record<string, Resource> = {
         ],
         required: true,
       },
-      { name: 'image_url', label: 'URL da imagem', required: true },
+      { name: 'image_url', label: 'Foto', type: 'image' },
     ],
-    defaults: {
-      type: 'user',
-      image_url: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
-    },
+    defaults: { type: 'user' },
     // Usuário comum vê só o próprio cadastro ("Minha conta") e pode editá-lo.
     canManage: () => true,
     canCreate: isStaff,

@@ -5,6 +5,7 @@ import Field, { type FieldDef } from './Field';
 import Modal from './Modal';
 import { useAuth } from '../auth';
 import { apiMessage } from '../api';
+import Thumb from './Thumb';
 
 // Monte com key={resource.key}: cada recurso tem o próprio estado (campos, formulário, busca).
 export default function ResourceView({ resource }: { resource: Resource }) {
@@ -179,8 +180,14 @@ export default function ResourceView({ resource }: { resource: Resource }) {
               {rows.map((row, i) => (
                 <tr key={row[resource.pk] ?? i}>
                   {resource.columns.map((c) => (
-                    <td key={c.name}>
-                      {c.format ? c.format(row[c.name], row) : String(row[c.name] ?? '')}
+                    <td key={c.name} className={c.image ? 'thumb-cell' : undefined}>
+                      {c.image ? (
+                        <Thumb url={row[c.name]} kind={c.image} name={row.name ?? row.username} />
+                      ) : c.format ? (
+                        c.format(row[c.name], row)
+                      ) : (
+                        String(row[c.name] ?? '')
+                      )}
                     </td>
                   ))}
                   {showActions && (

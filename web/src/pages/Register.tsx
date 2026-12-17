@@ -21,7 +21,6 @@ export default function Register() {
       const { data } = await api.post('/register', {
         ...form,
         type: 'user',
-        image_url: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
       });
       if (data.error && data.error !== 0) {
         const emUso = [

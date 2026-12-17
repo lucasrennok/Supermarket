@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PackageOpen, Search } from 'lucide-react';
-import api from '../api';
+import api, { imageSrc } from '../api';
 
 // Ofertas pausadas ou esgotadas não aparecem para quem está comprando.
 const HIDDEN_STATUS = ['pausada', 'esgotada'];
@@ -78,16 +78,18 @@ export default function Catalog() {
               <div className="product-card" key={p.id}>
                 <div className="product-image">
                   <PackageOpen size={40} strokeWidth={1.5} aria-hidden />
-                  <img
-                    src={p.image_url}
-                    alt={p.name}
-                    onError={(e) => (e.currentTarget.style.display = 'none')}
-                  />
+                  {p.image_url && (
+                    <img
+                      src={imageSrc(p.image_url)}
+                      alt={p.name}
+                      onError={(e) => (e.currentTarget.style.display = 'none')}
+                    />
+                  )}
                 </div>
                 <div className="body">
                   <span className="cat">{p.category}</span>
                   <h3>{p.name}</h3>
-                  <p>{p.description}</p>
+                  {p.description && <p>{p.description}</p>}
                 </div>
                 <div className="offers">
                   {list.length === 0 ? (

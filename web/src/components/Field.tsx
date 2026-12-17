@@ -1,3 +1,5 @@
+import ImageInput from './ImageInput';
+
 export interface Option {
   value: string;
   label: string;
@@ -6,7 +8,7 @@ export interface Option {
 export interface FieldDef {
   name: string;
   label: string;
-  type?: 'text' | 'password' | 'number' | 'select' | 'textarea';
+  type?: 'text' | 'password' | 'number' | 'select' | 'textarea' | 'image';
   options?: Option[];
   required?: boolean;
   editable?: boolean; // false => não aparece na edição
@@ -31,10 +33,17 @@ export default function Field({
   editing?: boolean;
 }) {
   const required = def.required && !(editing && def.optionalOnEdit);
+  // O campo de imagem tem botões dentro: com <label>, clicar no título abriria o seletor de arquivo.
+  const Wrapper = def.type === 'image' ? 'div' : 'label';
   return (
-    <label className="field">
-      <span>{editing && def.editLabel ? def.editLabel : def.label}</span>
-      {def.type === 'select' ? (
+    <Wrapper className="field">
+      <span>
+        {editing && def.editLabel ? def.editLabel : def.label}
+        {!required && def.type !== 'password' && <small className="optional"> (opcional)</small>}
+      </span>
+      {def.type === 'image' ? (
+        <ImageInput value={value} onChange={onChange} />
+      ) : def.type === 'select' ? (
         <select value={value} required={required} onChange={(e) => onChange(e.target.value)}>
           <option value="">Selecione...</option>
           {def.options?.map((o) => (
@@ -62,6 +71,6 @@ export default function Field({
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-    </label>
+    </Wrapper>
   );
 }

@@ -47,3 +47,11 @@ export function apiMessage(source: unknown, fallback: string): string {
   }
   return fallback;
 }
+
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3333').replace(/\/$/, '');
+
+/** Endereço para usar no <img>: imagens enviadas ficam na API ("/images/12"). */
+export function imageSrc(url: string | null | undefined): string {
+  if (!url) return '';
+  return url.startsWith('/images/') ? API_URL + url : url;
+}
