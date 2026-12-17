@@ -38,10 +38,15 @@ instalar Node). Para rodar sem Docker: **Node.js 26 LTS**.
     privilegiadas.
 - **Catálogo** — produtos por categoria com as ofertas disponíveis e preços.
 - **CRUD completo** de categorias, produtos, ofertas e usuários.
+- **Imagens** — envio de fotos do computador para produtos e usuários (guardadas
+  no banco, reduzidas no navegador antes do envio) ou uso de uma URL externa.
+  Descrição e imagem são opcionais.
+- **Minha conta** — o usuário comum edita o próprio cadastro e troca a senha.
 - **Histórico** — registro de ações do sistema (visível para `dev`).
 - **Segurança** — senhas com hash bcrypt, proteção contra SQL injection
-  (whitelist de colunas), bloqueio de escalonamento de privilégio e verificação
-  de propriedade das ofertas.
+  (whitelist de colunas), bloqueio de escalonamento de privilégio, verificação
+  de propriedade das ofertas, validação de preços e dados de usuário, e upload
+  que confere o tipo real do arquivo (SVG recusado).
 
 ## Arquitetura
 
