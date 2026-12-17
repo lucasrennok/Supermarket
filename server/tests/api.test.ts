@@ -209,3 +209,145 @@ describe('validação de ids', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('validação de dados e permissões', () => {
+  let dev: Record<string, string>;
+  let maria: Record<string, string>;
+  let pedro: Record<string, string>;
+  let offerId: number;
+
+  beforeAll(async () => {
+    dev = { Authorization: `Bearer ${await login('dev', 'devpass123')}` };
+    for (const [username, phone] of [
+      ['maria123', '11988887777'],
+      ['pedro123', '11977776666'],
+    ]) {
+      await request(app)
+        .post('/register')
+        .send({
+          name: username,
+          email: `${username}@teste.com`,
+          username,
+          password: 'senha123',
+          phone,
+          type: 'user',
+          image_url: 'http://x/y.png',
+        });
+    }
+    maria = { Authorization: `Bearer ${await login('maria123', 'senha123')}` };
+    pedro = { Authorization: `Bearer ${await login('pedro123', 'senha123')}` };
+    await request(app).post('/createcategory').set(dev).send({ name: 'Bebidas', description: 'x' });
+    await request(app)
+      .post('/createproduct')
+      .set(dev)
+      .send({ name: 'Suco', description: 'uva', image_url: 'http://x/s.png', category: 'Bebidas' });
+    const products = await request(app)
+      .get('/getproduct')
+      .set(dev)
+      .query({ filter: 'name', textSearch: 'Suco' });
+    const productId = products.body.products[0].id;
+    await request(app)
+      .post('/createoffer')
+      .set(maria)
+      .send({ price: 7.5, quantity: 3, productId, quantityType: 'un', status: 'ativa' });
+    const offers = await request(app)
+      .get('/getoffer')
+      .query({ filter: 'provider', textSearch: 'maria123' });
+    offerId = offers.body.offers[0].id;
+  });
+
+  it('recusa oferta com preço, quantidade ou status inválidos', async () => {
+    for (const body of [
+      { price: -1, quantity: 1, status: 'ativa' },
+      { price: 'abc', quantity: 1, status: 'ativa' },
+      { price: 1, quantity: 0, status: 'ativa' },
+      { price: 1, quantity: 1.5, status: 'ativa' },
+      { price: 1, quantity: 1, status: 'qualquer' },
+    ]) {
+      const res = await request(app)
+        .post('/createoffer')
+        .set(maria)
+        .send({ ...body, productId: 1, quantityType: 'un' });
+      expect(res.status).toBe(400);
+    }
+  });
+
+  it('recusa alterar a oferta para preço negativo', async () => {
+    const res = await request(app)
+      .post('/alteroffer')
+      .set(maria)
+      .send({ valuePk: offerId, change: 'price', valueChange: '-10' });
+    expect(res.status).toBe(400);
+  });
+
+  it('usuário comum não passa a própria oferta para outra pessoa', async () => {
+    const res = await request(app)
+      .post('/alteroffer')
+      .set(maria)
+      .send({ valuePk: offerId, change: 'provider', valueChange: 'pedro123' });
+    expect(res.body.error).toBe(2);
+  });
+
+  it('usuário comum não altera oferta de outra pessoa', async () => {
+    const res = await request(app)
+      .post('/alteroffer')
+      .set(pedro)
+      .send({ valuePk: offerId, change: 'price', valueChange: '1' });
+    expect(res.body.error).toBe(2);
+  });
+
+  it('valida e-mail e senha ao alterar usuário', async () => {
+    for (const [change, valueChange] of [
+      ['email', ''],
+      ['email', 'sem-arroba'],
+      ['password', '123'],
+      ['phone', '12'],
+    ]) {
+      const res = await request(app)
+        .post('/alteruser')
+        .set(maria)
+        .send({ valuePk: 'maria123', change, valueChange });
+      expect(res.status).toBe(400);
+    }
+  });
+
+  it('troca a própria senha e entra com a nova', async () => {
+    const res = await request(app)
+      .post('/alteruser')
+      .set(pedro)
+      .send({ valuePk: 'pedro123', change: 'password', valueChange: 'novaSenha9' });
+    expect(res.body.error).toBe(0);
+    expect(await login('pedro123', 'novaSenha9')).toBeDefined();
+  });
+
+  it('username não é editável (é a chave da sessão)', async () => {
+    const res = await request(app)
+      .post('/alteruser')
+      .set(maria)
+      .send({ valuePk: 'maria123', change: 'username', valueChange: 'maria999' });
+    expect(res.status).toBe(400);
+  });
+
+  it('dev não muda o próprio tipo nem exclui a própria conta', async () => {
+    const tipo = await request(app)
+      .post('/alteruser')
+      .set(dev)
+      .send({ valuePk: 'dev', change: 'type', valueChange: 'user' });
+    expect(tipo.body.error).toBe(2);
+    const del = await request(app).delete('/deleteuser').set(dev).query({ pktodel: 'dev' });
+    expect(del.body.error).toBe(2);
+  });
+
+  it('não cria categoria nem produto com texto vazio', async () => {
+    const cat = await request(app)
+      .post('/createcategory')
+      .set(dev)
+      .send({ name: '  ', description: 'x' });
+    expect(cat.status).toBe(400);
+    const prod = await request(app)
+      .post('/createproduct')
+      .set(dev)
+      .send({ name: 'P', description: '', image_url: 'x', category: 'Bebidas' });
+    expect(prod.status).toBe(400);
+  });
+});

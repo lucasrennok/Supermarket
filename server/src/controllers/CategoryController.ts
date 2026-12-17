@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import db from '../database/connections';
 import { whereContains } from '../database/search';
+import { validateText } from '../validation';
 import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
 
 const CATEGORY_COLUMNS = ['name', 'description'];
@@ -46,6 +47,8 @@ export default class CategoryController {
     const { name, description } = request.body;
     if (name === undefined || description === undefined) return response.status(400).send();
     if (me.type === 'user') return response.status(200).json({ error: 2 });
+    const problem = validateText(name, 'o nome') ?? validateText(description, 'a descrição');
+    if (problem) return response.status(400).json({ error: 1, message: problem });
 
     const trx = await db.transaction();
     try {
@@ -70,6 +73,8 @@ export default class CategoryController {
       return response.status(400).json({ error: 'Campo não editável.' });
     }
     if (me.type === 'user') return response.status(200).json({ error: 2 });
+    const problem = validateText(valueChange, 'um valor');
+    if (problem) return response.status(400).json({ error: 1, message: problem });
 
     const trx = await db.transaction();
     try {
@@ -104,13 +109,15 @@ export default class CategoryController {
     const target = await db('category').where('name', '=', String(pktodel));
     if (target.length === 0) return response.status(200).json({ error: 1 });
 
-    const products = await db('product').where('category', '=', String(pktodel));
-    for (const product of products) {
-      await db('offer').where('product_id', '=', product.id).del();
-    }
-    await db('product').where('category', '=', String(pktodel)).del();
-    await db('category').where('name', '=', String(pktodel)).del();
-    await db('history').insert({ username: me.username, action: 'DEL CATEGORY ' + pktodel });
+    await db.transaction(async (trx) => {
+      const products = await trx('product').where('category', '=', String(pktodel));
+      for (const product of products) {
+        await trx('offer').where('product_id', '=', product.id).del();
+      }
+      await trx('product').where('category', '=', String(pktodel)).del();
+      await trx('category').where('name', '=', String(pktodel)).del();
+      await trx('history').insert({ username: me.username, action: 'DEL CATEGORY ' + pktodel });
+    });
 
     return response.status(201).json({ error: 0 });
   }
