@@ -4,6 +4,7 @@ import CategoryController from './controllers/CategoryController';
 import ProductController from './controllers/ProductController';
 import OfferController from './controllers/OfferController';
 import HistoryController from './controllers/HistoryController';
+import ImageController from './controllers/ImageController';
 import { authMiddleware } from './auth';
 
 const routes = express.Router();
@@ -18,6 +19,7 @@ const categoryController = new CategoryController();
 const productController = new ProductController();
 const offerController = new OfferController();
 const historyController = new HistoryController();
+const imageController = new ImageController();
 
 // ---- Públicas ----
 routes.post('/login', h(userController.login));
@@ -25,6 +27,7 @@ routes.post('/register', h(userController.register)); // faz a checagem de dev i
 routes.get('/getallcategory', h(categoryController.get));
 routes.get('/getcategory', h(categoryController.getAllCategoriesData));
 routes.get('/getoffer', h(offerController.getAllOffersData));
+routes.get('/images/:id', h(imageController.show));
 
 // ---- Protegidas (exigem token) ----
 routes.use(h(authMiddleware));
@@ -47,5 +50,7 @@ routes.post('/alteroffer', h(offerController.alterOffer));
 routes.delete('/deleteoffer', h(offerController.deleteOffer));
 
 routes.get('/gethistory', h(historyController.getHistory));
+
+routes.post('/upload', h(imageController.upload));
 
 export default routes;

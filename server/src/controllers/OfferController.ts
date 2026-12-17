@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import db from '../database/connections';
 import { whereContains, toId } from '../database/search';
 import { currentUser, safeColumn, safeOrder, validColumn } from '../auth';
+import { validateOfferField } from '../validation';
 
 const OFFER_COLUMNS = [
   'id',
@@ -61,15 +62,25 @@ export default class OfferController {
     if (toId(productId) === null) {
       return response.status(400).json({ error: 1, message: 'Produto inválido.' });
     }
+    const values: Record<string, unknown> = {
+      price,
+      quantity,
+      quantity_type: quantityType,
+      status,
+    };
+    for (const field of Object.keys(values)) {
+      const problem = validateOfferField(field, values[field]);
+      if (problem) return response.status(400).json({ error: 1, message: problem });
+    }
     const products = await db('product').where('id', '=', toId(productId));
     if (products.length === 0) return response.status(200).json({ error: 1 });
 
     const trx = await db.transaction();
     try {
       await trx('offer').insert({
-        price,
-        quantity,
-        product_id: productId,
+        price: Number(price),
+        quantity: Number(quantity),
+        product_id: toId(productId),
         provider: me.username,
         quantity_type: quantityType,
         status,
@@ -101,6 +112,11 @@ export default class OfferController {
 
     const isOwner = offers[0].provider === me.username;
     if (me.type === 'user' && !isOwner) return response.status(200).json({ error: 2 });
+    // Passar a oferta para outra pessoa é só para admin/dev.
+    if (change === 'provider' && me.type === 'user') return response.status(200).json({ error: 2 });
+
+    const problem = validateOfferField(change, valueChange);
+    if (problem) return response.status(400).json({ error: 1, message: problem });
 
     if (change === 'product_id') {
       const exists = await db('product').where('id', '=', valueChange);

@@ -34,7 +34,7 @@ export default function App() {
               path={`/app/${r.key}`}
               element={
                 <Protected>
-                  <ResourceView resource={r} />
+                  <ResourceView key={r.key} resource={r} />
                 </Protected>
               }
             />

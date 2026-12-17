@@ -2,6 +2,10 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import db from './database/connections';
 
+// Em produção, subir sem segredo deixaria qualquer um forjar tokens com o valor padrão.
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('Defina JWT_SECRET para rodar em produção.');
+}
 const JWT_SECRET = process.env.JWT_SECRET || 'troque-este-segredo-no-.env';
 const JWT_EXPIRES = '8h';
 
