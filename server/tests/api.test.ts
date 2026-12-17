@@ -338,7 +338,7 @@ describe('validação de dados e permissões', () => {
     expect(del.body.error).toBe(2);
   });
 
-  it('não cria categoria nem produto com texto vazio', async () => {
+  it('não cria categoria nem produto sem nome', async () => {
     const cat = await request(app)
       .post('/createcategory')
       .set(dev)
@@ -347,7 +347,106 @@ describe('validação de dados e permissões', () => {
     const prod = await request(app)
       .post('/createproduct')
       .set(dev)
-      .send({ name: 'P', description: '', image_url: 'x', category: 'Bebidas' });
+      .send({ name: '  ', description: 'x', image_url: 'x', category: 'Bebidas' });
     expect(prod.status).toBe(400);
+  });
+});
+
+describe('campos opcionais e upload de imagens', () => {
+  let dev: Record<string, string>;
+  // PNG de 1x1 pixel
+  const PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+  beforeAll(async () => {
+    dev = { Authorization: `Bearer ${await login('dev', 'devpass123')}` };
+  });
+
+  it('cria categoria e produto sem descrição e sem imagem', async () => {
+    const cat = await request(app).post('/createcategory').set(dev).send({ name: 'Limpeza' });
+    expect(cat.body.error).toBe(0);
+    const prod = await request(app)
+      .post('/createproduct')
+      .set(dev)
+      .send({ name: 'Sabão', category: 'Limpeza' });
+    expect(prod.body.error).toBe(0);
+    const lista = await request(app)
+      .get('/getproduct')
+      .set(dev)
+      .query({ filter: 'name', textSearch: 'Sabão' });
+    expect(lista.body.products[0]).toMatchObject({ description: '', image_url: '' });
+  });
+
+  it('apaga a descrição de um produto, mas não o nome', async () => {
+    const lista = await request(app)
+      .get('/getproduct')
+      .set(dev)
+      .query({ filter: 'name', textSearch: 'Sabão' });
+    const id = lista.body.products[0].id;
+    const desc = await request(app)
+      .post('/alterproduct')
+      .set(dev)
+      .send({ valuePk: id, change: 'description', valueChange: '' });
+    expect(desc.body.error).toBe(0);
+    const nome = await request(app)
+      .post('/alterproduct')
+      .set(dev)
+      .send({ valuePk: id, change: 'name', valueChange: '' });
+    expect(nome.status).toBe(400);
+  });
+
+  it('cadastra usuário sem foto', async () => {
+    const res = await request(app).post('/register').send({
+      name: 'Sem Foto',
+      email: 'semfoto@teste.com',
+      username: 'semfoto1',
+      password: 'senha123',
+      phone: '11966665555',
+      type: 'user',
+    });
+    expect(res.body.error).toBe(0);
+  });
+
+  it('envia uma imagem e ela fica disponível publicamente', async () => {
+    const up = await request(app)
+      .post('/upload')
+      .set(dev)
+      .send({ data: `data:image/png;base64,${PNG}` });
+    expect(up.status).toBe(201);
+    expect(up.body.url).toMatch(/^\/images\/\d+$/);
+    const img = await request(app).get(up.body.url);
+    expect(img.status).toBe(200);
+    expect(img.headers['content-type']).toBe('image/png');
+    expect(img.headers['x-content-type-options']).toBe('nosniff');
+    expect(Buffer.from(img.body).equals(Buffer.from(PNG, 'base64'))).toBe(true);
+  });
+
+  it('upload exige login', async () => {
+    const res = await request(app).post('/upload').send({ data: PNG });
+    expect(res.status).toBe(401);
+  });
+
+  it('recusa SVG, arquivo que não é imagem e imagem acima de 2 MB', async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+    );
+    for (const data of [
+      svg.toString('base64'),
+      Buffer.from('não sou uma imagem de verdade').toString('base64'),
+    ]) {
+      const res = await request(app).post('/upload').set(dev).send({ data });
+      expect(res.status).toBe(400);
+    }
+    const grande = Buffer.concat([Buffer.from(PNG, 'base64'), Buffer.alloc(2 * 1024 * 1024)]);
+    const res = await request(app)
+      .post('/upload')
+      .set(dev)
+      .send({ data: grande.toString('base64') });
+    expect(res.status).toBe(413);
+  });
+
+  it('imagem inexistente retorna 404', async () => {
+    expect((await request(app).get('/images/999999')).status).toBe(404);
+    expect((await request(app).get('/images/abc')).status).toBe(404);
   });
 });
