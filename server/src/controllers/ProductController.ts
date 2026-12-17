@@ -41,19 +41,12 @@ export default class ProductController {
   async create(request: Request, response: Response) {
     const me = currentUser(request);
     const { name, description, image_url, category } = request.body;
-    if (
-      name === undefined ||
-      description === undefined ||
-      image_url === undefined ||
-      category === undefined
-    ) {
+    if (name === undefined || category === undefined) {
       return response.status(400).send();
     }
     if (me.type !== 'admin' && me.type !== 'dev') return response.status(200).json({ error: 2 });
-    const problem =
-      validateText(name, 'o nome') ??
-      validateText(description, 'a descrição') ??
-      validateText(image_url, 'a URL da imagem');
+    // Descrição e imagem são opcionais.
+    const problem = validateText(name, 'o nome');
     if (problem) return response.status(400).json({ error: 1, message: problem });
 
     const categories = await db('category').where('name', '=', category);
@@ -61,7 +54,12 @@ export default class ProductController {
 
     const trx = await db.transaction();
     try {
-      await trx('product').insert({ name, description, image_url, category });
+      await trx('product').insert({
+        name,
+        description: String(description ?? '').trim(),
+        image_url: String(image_url ?? '').trim(),
+        category,
+      });
       await trx('history').insert({ username: me.username, action: 'ADD PRODUCT ' + name });
       await trx.commit();
       return response.status(201).json({ error: 0 });
@@ -84,7 +82,9 @@ export default class ProductController {
       return response.status(400).json({ error: 'Campo não editável.' });
     }
     if (me.type === 'user') return response.status(200).json({ error: 2 });
-    const problem = validateText(valueChange, 'um valor');
+    // Só o nome e a categoria não podem ficar vazios.
+    const problem =
+      change === 'name' || change === 'category' ? validateText(valueChange, 'um valor') : null;
     if (problem) return response.status(400).json({ error: 1, message: problem });
 
     if (change === 'category') {

@@ -50,7 +50,7 @@ export function validateUserField(field: string, value: unknown): string | null 
     case 'phone':
       return v.replace(/\D/g, '').length >= 8 ? null : 'Telefone inválido.';
     case 'image_url':
-      return v.length > 0 ? null : 'Informe a URL da imagem.';
+      return null; // opcional: vazio = sem foto
     case 'type':
       return ['user', 'admin', 'dev'].includes(v) ? null : 'Tipo inválido.';
     default:

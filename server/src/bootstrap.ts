@@ -41,7 +41,7 @@ export async function seedDev() {
       password: bcrypt.hashSync(password, 10),
       phone: '00000000',
       type: 'dev',
-      image_url: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
+      image_url: '',
     });
     await db('history').insert({ username: 'System', action: 'ADD USER ' + username });
     if (generated) {

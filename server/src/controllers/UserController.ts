@@ -41,7 +41,8 @@ export default class UserController {
   async register(request: Request, response: Response) {
     const { name, email, username, password, phone, type, image_url } = request.body;
 
-    if ([name, email, username, password, phone, type, image_url].some((v) => v === undefined)) {
+    // image_url é opcional
+    if ([name, email, username, password, phone, type].some((v) => v === undefined)) {
       return response.status(400).json({ error: 'Dados incompletos.' });
     }
     const values: Record<string, unknown> = {
@@ -51,7 +52,6 @@ export default class UserController {
       password,
       phone,
       type,
-      image_url,
     };
     for (const field of Object.keys(values)) {
       const problem = validateUserField(field, values[field]);
@@ -68,7 +68,15 @@ export default class UserController {
     const hash = bcrypt.hashSync(String(password), 10);
     const trx = await db.transaction();
     try {
-      await trx('user').insert({ username, name, email, password: hash, phone, type, image_url });
+      await trx('user').insert({
+        username,
+        name,
+        email,
+        password: hash,
+        phone,
+        type,
+        image_url: String(image_url ?? '').trim(),
+      });
       await trx('history').insert({ username: 'System', action: 'ADD USER ' + username });
       await trx.commit();
       return response.status(201).json({ error: 0 });

@@ -45,14 +45,14 @@ export default class CategoryController {
   async create(request: Request, response: Response) {
     const me = currentUser(request);
     const { name, description } = request.body;
-    if (name === undefined || description === undefined) return response.status(400).send();
+    if (name === undefined) return response.status(400).send();
     if (me.type === 'user') return response.status(200).json({ error: 2 });
-    const problem = validateText(name, 'o nome') ?? validateText(description, 'a descrição');
+    const problem = validateText(name, 'o nome'); // descrição é opcional
     if (problem) return response.status(400).json({ error: 1, message: problem });
 
     const trx = await db.transaction();
     try {
-      await trx('category').insert({ name, description });
+      await trx('category').insert({ name, description: String(description ?? '').trim() });
       await trx('history').insert({ username: me.username, action: 'ADD CATEGORY ' + name });
       await trx.commit();
       return response.status(201).json({ error: 0 });
@@ -73,7 +73,7 @@ export default class CategoryController {
       return response.status(400).json({ error: 'Campo não editável.' });
     }
     if (me.type === 'user') return response.status(200).json({ error: 2 });
-    const problem = validateText(valueChange, 'um valor');
+    const problem = change === 'name' ? validateText(valueChange, 'o nome') : null;
     if (problem) return response.status(400).json({ error: 1, message: problem });
 
     const trx = await db.transaction();
